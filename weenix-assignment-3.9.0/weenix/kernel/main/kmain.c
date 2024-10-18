@@ -93,7 +93,17 @@ bootstrap(int arg1, void *arg2)
         /* necessary to finalize page table information */
         pt_template_init();
 
-        NOT_YET_IMPLEMENTED("PROCS: bootstrap");
+        // NOTYET_IMPLEMENTED("PROCS: bootstrap");
+
+        // create process 0, pass idleproc_run to thread 0
+        // proc_thread_t pt;
+
+        struct proc *p = proc_create("idle");
+        kthread_t *t = kthread_create(p, idleproc_run, arg1, NULL);
+        KASSERT(p && t && "Cannot create idle thread or process");
+        // sched_make_runnable(pt.t);
+        // initproc_create call => create process 1, thread 1
+
 
         panic("weenix returned to bootstrap()!!! BAD!!!\n");
         return NULL;
@@ -161,8 +171,14 @@ idleproc_run(int arg1, void *arg2)
 kthread_t *
 initproc_create(void)
 {
-        NOT_YET_IMPLEMENTED("PROCS: initproc_create");
-        return NULL;
+    // create process 1 and thread 1 and pass initproc_run
+
+        struct proc *p = proc_create("init");
+        kthread_t *t = kthread_create(p, initproc_run, NULL, NULL);
+        KASSERT(p && t && "Cannot create init thread or process");
+        
+        // NOT_YET_IMPLEMENTED("PROCS: initproc_create");
+        return t;
 }
 
 
@@ -180,7 +196,8 @@ initproc_create(void)
 void *
 initproc_run(int arg1, void *arg2)
 {
-        NOT_YET_IMPLEMENTED("PROCS: initproc_run");
+        // NOT_YET_IMPLEMENTED("PROCS: initproc_run");
+        dbgq(DBG_TEST, "hello world");
 
         return NULL;
 }

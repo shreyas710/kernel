@@ -103,8 +103,20 @@ kthread_destroy(kthread_t *t)
 kthread_t *
 kthread_create(struct proc *p, kthread_func_t func, long arg1, void *arg2)
 {
-        NOT_YET_IMPLEMENTED("PROCS: kthread_create");
-        return NULL;
+        // NOT_YET_IMPLEMENTED("PROCS: kthread_create");
+        //kthread_init();
+
+        kthread_t *t1;
+        t1 = (kthread_t *) slab_obj_alloc(kthread_allocator);
+
+        char *kstack;
+        kstack = alloc_stack();
+
+        context_t thread_context;
+        context_setup(&thread_context, func, arg1, arg2, kstack, DEFAULT_STACK_SIZE, p->p_pagedir);
+        context_make_active(&thread_context);
+
+        return t1;
 }
 
 /*

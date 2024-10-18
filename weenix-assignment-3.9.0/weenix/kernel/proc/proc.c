@@ -220,8 +220,26 @@ failed:
 proc_t *
 proc_create(char *name)
 {
-        NOT_YET_IMPLEMENTED("PROCS: proc_create");
-        return NULL;
+        // NOT_YET_IMPLEMENTED("PROCS: proc_create");
+        
+        
+        proc_t *p1;
+        p1 = (proc_t *) slab_obj_alloc(proc_allocator);
+
+        p1->p_pid = _proc_getid();
+
+        //TODO - page directory of process
+        pagedir_t *p_pagedir;
+        p_pagedir = pt_create_pagedir();
+        p1->p_pagedir = p_pagedir;
+
+        p1->p_state = PROC_RUNNING;
+
+        if (p1->p_pid == 1) {
+            proc_initproc = p1; 
+        }
+
+        return p1;
 }
 
 /**

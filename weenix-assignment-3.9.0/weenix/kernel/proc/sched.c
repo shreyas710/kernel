@@ -195,6 +195,7 @@ sched_switch(void)
 void
 sched_make_runnable(kthread_t *thr)
 {
-        NOT_YET_IMPLEMENTED("PROCS: sched_make_runnable");
+        ktqueue_enqueue(&kt_runq, thr);
+        // NOT_YET_IMPLEMENTED("PROCS: sched_make_runnable");
 }
 
