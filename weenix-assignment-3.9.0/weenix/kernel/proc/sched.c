@@ -210,7 +210,6 @@ sched_make_runnable(kthread_t *thr)
 {
         // NOT_YET_IMPLEMENTED("PROCS: sched_make_runnable");
         // context_make_active(&(thr->kt_ctx));
-        dbgq(DBG_TEST, thr->kt_wchan);
         ktqueue_enqueue(&kt_runq, thr);
 }
 
