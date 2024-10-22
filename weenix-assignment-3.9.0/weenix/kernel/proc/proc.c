@@ -334,7 +334,7 @@ proc_thread_exited(void *retval)
         //         sched_make_runnable(th);
         // }
 
-        curproc->p_status = *(int *)retval;
+        curproc->p_status = 0;
         proc_cleanup(curproc->p_status);
         sched_switch();
 }
@@ -359,7 +359,9 @@ do_waitpid(pid_t pid, int options, int *status)
 {
         // NOT_YET_IMPLEMENTED("PROCS: do_waitpid");
         //Before switching to context to next thread add self to queue
+        dbgq(DBG_TEST, "\n-------------------------- Do wait going to spleep---------------------------------------------------\n");
         sched_sleep_on(&(curproc->p_wait));
+        dbgq(DBG_TEST, "\n-------------------------- Do wait Awoke---------------------------------------------------\n");
         return 1;
 }
 
