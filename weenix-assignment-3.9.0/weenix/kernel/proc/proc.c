@@ -232,6 +232,7 @@ proc_create(char *name)
         p1->p_state = PROC_RUNNING;
         p1->p_pproc = curproc;
         list_init(&(p1->p_children));
+        sched_queue_init(&(p1->p_wait));
         //add the child process to parent's child queue
         if(pid != 0){
                 list_insert_before(&(curproc->p_children), &(p1->p_child_link));
@@ -358,6 +359,7 @@ do_waitpid(pid_t pid, int options, int *status)
 {
         // NOT_YET_IMPLEMENTED("PROCS: do_waitpid");
         //Before switching to context to next thread add self to queue
+        sched_sleep_on(&(curproc->p_wait));
         return 1;
 }
 
