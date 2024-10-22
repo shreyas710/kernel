@@ -230,6 +230,9 @@ proc_create(char *name)
         kthread_t* kt = kthread_create(proc, simpleFunc, NULL, NULL);
         list_init(&(proc->p_threads));
         list_insert_tail(&(proc->p_threads), kt);
+        if(pid == 1){
+                proc_initproc = proc;
+        }
         return NULL;
 }
 
