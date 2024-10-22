@@ -328,8 +328,8 @@ proc_thread_exited(void *retval)
 pid_t
 do_waitpid(pid_t pid, int options, int *status)
 {
-        NOT_YET_IMPLEMENTED("PROCS: do_waitpid");
-        return 0;
+        // NOT_YET_IMPLEMENTED("PROCS: do_waitpid");
+        return 1;
 }
 
 /*

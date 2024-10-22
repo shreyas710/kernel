@@ -98,6 +98,7 @@ bootstrap(int arg1, void *arg2)
         kthread_t* kt = kthread_create(pidle, idleproc_run, arg1, arg2);
         list_init(&(pidle->p_threads));
         list_insert_before(&(pidle->p_threads), &(kt->kt_plink));
+        curproc = pidle;
         context_make_active(&(kt->kt_ctx));
         panic("weenix returned to bootstrap()!!! BAD!!!\n");
         return NULL;
