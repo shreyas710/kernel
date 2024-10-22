@@ -161,8 +161,11 @@ idleproc_run(int arg1, void *arg2)
 kthread_t *
 initproc_create(void)
 {
-        NOT_YET_IMPLEMENTED("PROCS: initproc_create");
-        return NULL;
+        // NOT_YET_IMPLEMENTED("PROCS: initproc_create");
+        proc_t* p = proc_create("init");
+        list_link_t *link = p->p_threads.l_next;
+        kthread_t *kt = list_item(link, kthread_t, kt_plink);
+        return kt;
 }
 
 
