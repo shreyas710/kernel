@@ -53,3 +53,10 @@ Thumbs.db
 *.ana
 *.tar.gz.1
 *.tar.gz
+
+commands.gdb
+disk0.img
+inittmp.gdb
+kernel/proc/kmutex.S
+kernel/proc/sched_helper.S
+*.o
