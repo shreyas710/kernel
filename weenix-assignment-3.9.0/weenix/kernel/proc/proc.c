@@ -280,14 +280,13 @@ proc_cleanup(int status)
                 if(childProc->p_state == PROC_RUNNING){
                         childProc->p_pproc = proc_initproc;
                         list_remove(link);
-                        list_insert_tail(&(proc_initproc->p_children), childProc->p_child_link);
+                        list_insert_tail(&(proc_initproc->p_children), &(childProc->p_child_link));
                 }
                 link = nextLink;
         }
-        curproc->p_status = retval;
         curproc->p_state = PROC_DEAD;
         //Wake parent
-        sched_broadcast_on(curproc->p_pproc->p_wait);
+        sched_broadcast_on(&(curproc->p_pproc->p_wait));
 }
 
 /*
@@ -333,7 +332,9 @@ proc_thread_exited(void *retval)
         //         kthread_t *th = list_item(curproc->p_threads.l_next, kthread_t, kt_qlink);
         //         sched_make_runnable(th);
         // }
-        proc_cleanup(retval);
+
+        curproc->p_status = *(int *)retval;
+        proc_cleanup(curproc->p_status);
         sched_switch();
 }
 
