@@ -104,19 +104,15 @@ kthread_t *
 kthread_create(struct proc *p, kthread_func_t func, long arg1, void *arg2)
 {
         // NOT_YET_IMPLEMENTED("PROCS: kthread_create");
-        //kthread_init();
-
-        kthread_t *t1;
-        t1 = (kthread_t *) slab_obj_alloc(kthread_allocator);
-
-        char *kstack;
-        kstack = alloc_stack();
-
-        context_t thread_context;
-        context_setup(&thread_context, func, arg1, arg2, kstack, DEFAULT_STACK_SIZE, p->p_pagedir);
-        context_make_active(&thread_context);
-
-        return t1;
+        kthread_t *thread = (kthread_t*)slab_obj_alloc(kthread_allocator);
+        thread->kt_kstack = alloc_stack();
+        context_t thread_ctx;
+        context_setup(&thread_ctx, func, arg1, arg2, thread->kt_kstack, DEFAULT_STACK_SIZE, p->p_pagedir);
+        thread->kt_ctx = thread_ctx;
+        thread->kt_proc = p;
+        thread->kt_wchan = NULL;
+        thread->kt_cancelled = 0;
+        return thread;
 }
 
 /*
@@ -157,7 +153,12 @@ kthread_cancel(kthread_t *kthr, void *retval)
 void
 kthread_exit(void *retval)
 {
-        NOT_YET_IMPLEMENTED("PROCS: kthread_exit");
+        //NOT_YET_IMPLEMENTED("PROCS: kthread_exit");
+        dbgq(DBG_TEST, "\n-------------------------- KThread Exit called---------------------------------------------------\n");
+        curthr->kt_retval =  retval;
+        curthr->kt_state = KT_EXITED;
+        proc_thread_exited(retval);
+
 }
 
 /*

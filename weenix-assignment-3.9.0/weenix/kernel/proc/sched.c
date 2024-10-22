@@ -118,8 +118,11 @@ sched_queue_empty(ktqueue_t *q)
 int
 sched_cancellable_sleep_on(ktqueue_t *q)
 {
-        NOT_YET_IMPLEMENTED("PROCS: sched_cancellable_sleep_on");
-        return 0;
+        // NOT_YET_IMPLEMENTED("PROCS: sched_cancellable_sleep_on");
+        curthr->kt_state = KT_SLEEP_CANCELLABLE;
+        ktqueue_enqueue(q, curthr);
+        sched_switch();
+        return curthr->kt_cancelled?-EINTR:0;
 }
 
 /*
@@ -134,7 +137,13 @@ sched_cancellable_sleep_on(ktqueue_t *q)
 void
 sched_cancel(struct kthread *kthr)
 {
-        NOT_YET_IMPLEMENTED("PROCS: sched_cancel");
+        // NOT_YET_IMPLEMENTED("PROCS: sched_cancel");
+        kthr->kt_cancelled = 1;
+        if(kthr->kt_state == KT_SLEEP_CANCELLABLE){
+                ktqueue_dequeue(kthr->kt_wchan);
+                kthr->kt_state = KT_RUN;
+                sched_make_runnable(kthr);
+        }
 }
 
 /*
@@ -176,7 +185,20 @@ sched_cancel(struct kthread *kthr)
 void
 sched_switch(void)
 {
-        NOT_YET_IMPLEMENTED("PROCS: sched_switch");
+        kthread_t *oldThread;
+        uint8_t oldIPL = intr_getipl();
+        intr_setipl(IPL_HIGH);
+        // NOT_YET_IMPLEMENTED("PROCS: sched_switch");
+        while(sched_queue_empty(&kt_runq)){
+                intr_wait();
+        }
+
+        kthread_t *th = ktqueue_dequeue(&kt_runq);
+        oldThread = curthr;
+        curproc = th->kt_proc;
+        curthr = th; 
+        context_switch(&(oldThread->kt_ctx), &(th->kt_ctx));
+        intr_setipl(oldIPL);
 }
 
 /*
@@ -195,7 +217,10 @@ sched_switch(void)
 void
 sched_make_runnable(kthread_t *thr)
 {
-        ktqueue_enqueue(&kt_runq, thr);
         // NOT_YET_IMPLEMENTED("PROCS: sched_make_runnable");
+        uint8_t oldIPL = intr_getipl();
+        intr_setipl(IPL_HIGH);
+        ktqueue_enqueue(&kt_runq, thr);
+        intr_setipl(oldIPL);
 }
 
