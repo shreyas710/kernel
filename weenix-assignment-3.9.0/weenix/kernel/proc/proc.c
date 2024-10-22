@@ -224,15 +224,16 @@ proc_create(char *name)
         struct proc *p1 = (struct proc*) slab_obj_alloc(proc_allocator);
         int pid = _proc_getid();
         p1->p_pid = pid;
-        void *simpleFunc(int arg1, void *arg2){
-                return NULL;
-        }
 
-        //TODO - page directory of process
+        //Tpage directory of process
         pagedir_t *p_pagedir;
         p_pagedir = pt_create_pagedir();
         p1->p_pagedir = p_pagedir;
         p1->p_state = PROC_RUNNING;
+        p1->p_pproc = curproc;
+        list_init(&(p1->p_children));
+        //add the child process to parent's child queue
+        list_insert_before(&(curproc->p_children), &(p1->p_child_link));
 
         if(pid == 1){
                 proc_initproc = p1;

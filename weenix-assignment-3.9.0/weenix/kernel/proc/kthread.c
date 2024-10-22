@@ -153,7 +153,9 @@ void
 kthread_exit(void *retval)
 {
         //NOT_YET_IMPLEMENTED("PROCS: kthread_exit");
-
+        curthr->kt_retval =  retval;
+        proc_thread_exited(retval);
+        sched_switch();
 }
 
 /*
