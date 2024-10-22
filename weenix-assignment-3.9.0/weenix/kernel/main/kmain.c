@@ -167,8 +167,10 @@ initproc_create(void)
 {
         // NOT_YET_IMPLEMENTED("PROCS: initproc_create");
         proc_t* p = proc_create("init");
+        kthread_t* kt = kthread_create(pidle, initproc_run, arg1, arg2);
+        list_init(&(p->p_threads));
+        list_insert_before(&(p->p_threads), &(kt->kt_plink));
         list_link_t *link = p->p_threads.l_next;
-        kthread_t *kt = list_item(link, kthread_t, kt_plink);
         return kt;
 }
 
@@ -187,7 +189,7 @@ initproc_create(void)
 void *
 initproc_run(int arg1, void *arg2)
 {
-        NOT_YET_IMPLEMENTED("PROCS: initproc_run");
-
+        // NOT_YET_IMPLEMENTED("PROCS: initproc_run");
+        dbgq(DBG_TEST, "INIT thread has been run\n");
         return NULL;
 }
