@@ -93,8 +93,12 @@ bootstrap(int arg1, void *arg2)
         /* necessary to finalize page table information */
         pt_template_init();
 
-        NOT_YET_IMPLEMENTED("PROCS: bootstrap");
-
+        // NOT_YET_IMPLEMENTED("PROCS: bootstrap");
+        proc_t* pidle = proc_create("idle");
+        kthread_t* kt = kthread_create(pidle, idleproc_run, arg1, arg2);
+        list_init(&(pidle->p_threads));
+        list_insert_before(&(pidle->p_threads), &(kt->kt_plink));
+        context_make_active(&(kt->kt_ctx));
         panic("weenix returned to bootstrap()!!! BAD!!!\n");
         return NULL;
 }
