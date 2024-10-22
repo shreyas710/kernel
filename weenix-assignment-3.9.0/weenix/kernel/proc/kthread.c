@@ -107,10 +107,9 @@ kthread_create(struct proc *p, kthread_func_t func, long arg1, void *arg2)
         kthread_t *thread = (kthread_t*)slab_obj_alloc(kthread_allocator);
         thread->kt_kstack = alloc_stack();
         context_t thread_ctx;
-        pagedir_t *bpdir = pt_get();
-        context_setup(&thread_ctx, func, arg1, arg2, thread->kt_kstack, DEFAULT_STACK_SIZE, bpdir);
+        context_setup(&thread_ctx, func, arg1, arg2, thread->kt_kstack, DEFAULT_STACK_SIZE, p->p_pagedir);
         thread->kt_ctx = thread_ctx;
-        return NULL;
+        return thread;
 }
 
 /*

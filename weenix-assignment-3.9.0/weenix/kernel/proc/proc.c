@@ -221,19 +221,26 @@ proc_t *
 proc_create(char *name)
 {
         // NOT_YET_IMPLEMENTED("PROCS: proc_create");
-        struct proc *proc = (struct proc*) slab_obj_alloc(proc_allocator);
+        struct proc *p1 = (struct proc*) slab_obj_alloc(proc_allocator);
         int pid = _proc_getid();
-        proc->p_pid = pid;
+        p1->p_pid = pid;
         void *simpleFunc(int arg1, void *arg2){
                 return NULL;
         }
-        kthread_t* kt = kthread_create(proc, simpleFunc, NULL, NULL);
-        list_init(&(proc->p_threads));
-        list_insert_tail(&(proc->p_threads), kt);
+
+        //TODO - page directory of process
+        pagedir_t *p_pagedir;
+        p_pagedir = pt_create_pagedir();
+        p1->p_pagedir = p_pagedir;
+        p1->p_state = PROC_RUNNING;
+
+        kthread_t* kt = kthread_create(p1, simpleFunc, NULL, NULL);
+        list_init(&(p1->p_threads));
+        list_insert_tail(&(p1->p_threads), kt);
         if(pid == 1){
-                proc_initproc = proc;
+                proc_initproc = p1;
         }
-        return NULL;
+        return p1;
 }
 
 /**
