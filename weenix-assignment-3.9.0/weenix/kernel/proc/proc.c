@@ -236,7 +236,7 @@ proc_create(char *name)
 
         kthread_t* kt = kthread_create(p1, simpleFunc, NULL, NULL);
         list_init(&(p1->p_threads));
-        list_insert_tail(&(p1->p_threads), kt);
+        list_insert_before(&(p1->p_threads), kt->kt_plink);
         if(pid == 1){
                 proc_initproc = p1;
         }
