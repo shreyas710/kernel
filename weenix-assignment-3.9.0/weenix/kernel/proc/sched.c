@@ -177,7 +177,7 @@ void
 sched_switch(void)
 {
         kthread_t *oldThread;
-        unint8_t oldIPL = intr_getipl();
+        uint8_t oldIPL = intr_getipl();
         intr_setipl(IPL_HIGH);
         // NOT_YET_IMPLEMENTED("PROCS: sched_switch");
         while(sched_queue_empty(&kt_runq)){
