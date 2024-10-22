@@ -109,6 +109,7 @@ kthread_create(struct proc *p, kthread_func_t func, long arg1, void *arg2)
         context_t thread_ctx;
         context_setup(&thread_ctx, func, arg1, arg2, thread->kt_kstack, DEFAULT_STACK_SIZE, p->p_pagedir);
         thread->kt_ctx = thread_ctx;
+        thread->kt_proc = p;
         return thread;
 }
 
@@ -150,7 +151,8 @@ kthread_cancel(kthread_t *kthr, void *retval)
 void
 kthread_exit(void *retval)
 {
-        NOT_YET_IMPLEMENTED("PROCS: kthread_exit");
+        //NOT_YET_IMPLEMENTED("PROCS: kthread_exit");
+
 }
 
 /*
