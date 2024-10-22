@@ -273,8 +273,8 @@ proc_cleanup(int status)
         // NOT_YET_IMPLEMENTED("PROCS: proc_cleanup");
         //Reparent
         list_link_t *link;
-        link = curproc->p_children->l_next;
-        while(link != curproc->p_children->l_next){
+        link = curproc->p_children.l_next;
+        while(link != curproc->p_children.l_next){
                 list_link_t *nextLink = link->l_next;
                 proc_t* childProc = list_item(link, proc_t, p_child_link);
                 if(childProc->p_state == PROC_RUNNING){
