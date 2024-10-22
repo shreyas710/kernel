@@ -220,7 +220,16 @@ failed:
 proc_t *
 proc_create(char *name)
 {
-        NOT_YET_IMPLEMENTED("PROCS: proc_create");
+        // NOT_YET_IMPLEMENTED("PROCS: proc_create");
+        struct proc *proc = (struct proc*) slab_obj_alloc(proc_allocator);
+        int pid = _proc_getid();
+        proc->p_pid = pid;
+        void *simpleFunc(int arg1, void *arg2){
+                return NULL;
+        }
+        kthread_t* kt = kthread_create(proc, simpleFunc, NULL, NULL);
+        list_init(&(proc->p_threads));
+        list_insert_tail(&(proc->p_threads), kt);
         return NULL;
 }
 
