@@ -233,7 +233,8 @@ proc_create(char *name)
         p1->p_pproc = curproc;
         list_init(&(p1->p_children));
         //add the child process to parent's child queue
-        list_insert_before(&(curproc->p_children), &(p1->p_child_link));
+        if(pid != 0)
+                list_insert_before(&(curproc->p_children), &(p1->p_child_link));
 
         if(pid == 1){
                 proc_initproc = p1;
