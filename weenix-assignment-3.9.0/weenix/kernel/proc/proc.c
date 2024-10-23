@@ -235,7 +235,7 @@ proc_create(char *name)
         sched_queue_init(&(p1->p_wait));
         //add the child process to parent's child queue
         if(pid != 0){
-                list_insert_before(&(curproc->p_children), &(p1->p_child_link));
+                list_insert_tail(&(curproc->p_children), &(p1->p_child_link));
         }
 
         if(pid == 1){
@@ -359,7 +359,8 @@ do_waitpid(pid_t pid, int options, int *status)
 {
         // NOT_YET_IMPLEMENTED("PROCS: do_waitpid");
         //Before switching to context to next thread add self to queue
-        proc_t *childProc = list_item(&(curproc->p_children.l_next), proc_t, p_child_link);
+        list_link_t link = curproc->p_children.l_next;
+        proc_t *childProc = list_item(&link, proc_t, p_child_link);
         if(pid != -1 && childProc->p_pid != pid){
                 return -ECHILD;
         }
