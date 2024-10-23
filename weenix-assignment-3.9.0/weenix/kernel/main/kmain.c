@@ -71,7 +71,7 @@ void      *idleproc_run(int arg1, void *arg2);
 kthread_t *initproc_create(void);
 void      *initproc_run(int arg1, void *arg2);
 void      *final_shutdown(void);
-
+extern void *faber_thread_test(int arg1, void *arg2);
 /**
  * This function is called from kmain, however it is not running in a
  * thread context yet. It should create the idle process which will
@@ -193,5 +193,6 @@ initproc_run(int arg1, void *arg2)
 {
         // NOT_YET_IMPLEMENTED("PROCS: initproc_run");
         dbgq(DBG_TEST, "INIT thread has been run\n");
+        faber_thread_test(arg1, arg2);
         return NULL;
 }
