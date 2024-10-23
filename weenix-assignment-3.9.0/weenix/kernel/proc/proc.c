@@ -359,10 +359,15 @@ do_waitpid(pid_t pid, int options, int *status)
 {
         // NOT_YET_IMPLEMENTED("PROCS: do_waitpid");
         //Before switching to context to next thread add self to queue
+        proc_t *childProc = list_item(&(curproc->p_children.l_next), proc_t, p_child_link);
+        if(pid != -1 && childProc->p_pid != pid){
+                return -ECHILD;
+        }
         dbgq(DBG_TEST, "\n-------------------------- Do wait going to spleep---------------------------------------------------\n");
         sched_sleep_on(&(curproc->p_wait));
         dbgq(DBG_TEST, "\n-------------------------- Do wait Awoke---------------------------------------------------\n");
-        return 1;
+
+        return childProc->p_pid;
 }
 
 /*
