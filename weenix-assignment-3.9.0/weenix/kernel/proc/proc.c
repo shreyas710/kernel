@@ -334,7 +334,7 @@ proc_thread_exited(void *retval)
         //         sched_make_runnable(th);
         // }
 
-        curproc->p_status = 0;
+        curproc->p_status = (int)retval;
         proc_cleanup(curproc->p_status);
         sched_switch();
 }
@@ -379,5 +379,6 @@ do_waitpid(pid_t pid, int options, int *status)
 void
 do_exit(int status)
 {
-        NOT_YET_IMPLEMENTED("PROCS: do_exit");
+        //NOT_YET_IMPLEMENTED("PROCS: do_exit");
+        kthread_cancel(curthr, (void *)status);
 }

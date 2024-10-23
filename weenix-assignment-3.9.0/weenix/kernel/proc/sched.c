@@ -192,7 +192,6 @@ sched_switch(void)
         while(sched_queue_empty(&kt_runq)){
                 intr_wait();
         }
-
         kthread_t *th = ktqueue_dequeue(&kt_runq);
         oldThread = curthr;
         curproc = th->kt_proc;

@@ -132,7 +132,14 @@ kthread_create(struct proc *p, kthread_func_t func, long arg1, void *arg2)
 void
 kthread_cancel(kthread_t *kthr, void *retval)
 {
-        NOT_YET_IMPLEMENTED("PROCS: kthread_cancel");
+        // NOT_YET_IMPLEMENTED("PROCS: kthread_cancel");
+        if(kthr == curthr){
+                kthread_exit(retval);
+        }
+        else{
+                kthr->kt_cancelled = 1;
+                kthr->kt_retval = retval;
+        }
 }
 
 /*
