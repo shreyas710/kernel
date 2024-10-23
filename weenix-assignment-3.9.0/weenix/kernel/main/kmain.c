@@ -196,7 +196,7 @@ initproc_run(int arg1, void *arg2)
         proc_t *p = proc_create("faber_test");
         kthread_t *th = kthread_create(p, faber_thread_test, arg1, arg2);
         list_init(&(p->p_threads));
-        list_insert_before(&(p->p_threads), &(th->th_plink));
+        list_insert_before(&(p->p_threads), &(th->kt_plink));
         sched_make_runnable(th);
         int status;
         int child = do_waitpid(-1, 0, &status);
