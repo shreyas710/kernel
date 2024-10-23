@@ -193,6 +193,13 @@ initproc_run(int arg1, void *arg2)
 {
         // NOT_YET_IMPLEMENTED("PROCS: initproc_run");
         dbgq(DBG_TEST, "INIT thread has been run\n");
-        faber_thread_test(arg1, arg2);
+        proc_t *p = proc_create("faber_test");
+        kthread_t *th = kthread_create(p, faber_thread_test, arg1, arg2);
+        list_init(&(p->p_threads));
+        list_insert_before(&(p->p_threads), &(th->th_plink));
+        sched_make_runnable(th);
+        int status;
+        int child = do_waitpid(-1, 0, &status);
+        dbgq(DBG_TEST, "faber test exited.\n");
         return NULL;
 }
