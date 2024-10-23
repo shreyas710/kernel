@@ -96,8 +96,6 @@ bootstrap(int arg1, void *arg2)
         // NOT_YET_IMPLEMENTED("PROCS: bootstrap");
         proc_t* pidle = proc_create("idle");
         kthread_t* kt = kthread_create(pidle, idleproc_run, arg1, arg2);
-        list_init(&(pidle->p_threads));
-        list_insert_before(&(pidle->p_threads), &(kt->kt_plink));
         curproc = pidle;
         curthr = kt;
         context_make_active(&(kt->kt_ctx));
@@ -170,8 +168,6 @@ initproc_create(void)
         // NOT_YET_IMPLEMENTED("PROCS: initproc_create");
         proc_t* p = proc_create("init");
         kthread_t* kt = kthread_create(p, initproc_run, NULL, NULL);
-        list_init(&(p->p_threads));
-        list_insert_before(&(p->p_threads), &(kt->kt_plink));
         list_link_t *link = p->p_threads.l_next;
         return kt;
 }
@@ -195,8 +191,6 @@ initproc_run(int arg1, void *arg2)
         dbgq(DBG_TEST, "INIT thread has been run\n");
         proc_t *p = proc_create("faber_test");
         kthread_t *th = kthread_create(p, faber_thread_test, arg1, arg2);
-        list_init(&(p->p_threads));
-        list_insert_before(&(p->p_threads), &(th->kt_plink));
         sched_make_runnable(th);
         int status;
         int child = do_waitpid(-1, 0, &status);

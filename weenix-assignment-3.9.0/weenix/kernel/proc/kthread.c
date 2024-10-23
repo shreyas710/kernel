@@ -112,6 +112,9 @@ kthread_create(struct proc *p, kthread_func_t func, long arg1, void *arg2)
         thread->kt_proc = p;
         thread->kt_wchan = NULL;
         thread->kt_cancelled = 0;
+        //Add self to proc queue
+        list_init(&(p->p_threads));
+        list_insert_before(&(p->p_threads), &(thread->kt_plink));
         return thread;
 }
 
