@@ -359,7 +359,7 @@ do_waitpid(pid_t pid, int options, int *status)
 {
         // NOT_YET_IMPLEMENTED("PROCS: do_waitpid");
         //Before switching to context to next thread add self to queue
-        if(list_empty(curproc->p_children)){
+        if(list_empty(&(curproc->p_children))){
                 return -ECHILD;
         }
         while(pid == -1){
