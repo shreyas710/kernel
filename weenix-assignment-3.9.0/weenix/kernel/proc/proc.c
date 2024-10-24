@@ -364,9 +364,7 @@ do_waitpid(pid_t pid, int options, int *status)
         if(pid != -1 && childProc->p_pid != pid){
                 return -ECHILD;
         }
-        dbgq(DBG_TEST, "\n-------------------------- Do wait going to spleep---------------------------------------------------\n");
         sched_sleep_on(&(curproc->p_wait));
-        dbgq(DBG_TEST, "\n-------------------------- Do wait Awoke---------------------------------------------------\n");
 
         return childProc->p_pid;
 }
