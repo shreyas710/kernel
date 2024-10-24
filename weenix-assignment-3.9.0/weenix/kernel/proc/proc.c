@@ -359,16 +359,44 @@ do_waitpid(pid_t pid, int options, int *status)
 {
         // NOT_YET_IMPLEMENTED("PROCS: do_waitpid");
         //Before switching to context to next thread add self to queue
-        list_link_t *link = curproc->p_children.l_next;
-        proc_t *childProc = list_item(link, proc_t, p_child_link);
-        if(pid != -1 && childProc->p_pid != pid){
+        if(list_empty(curproc->p_children)){
                 return -ECHILD;
         }
-        sched_sleep_on(&(curproc->p_wait));
-        *status = childProc->p_status;
+        while(pid == -1){
+                list_link_t *link = curproc->p_children.l_next;
+                while(link != curproc->p_children){
+                        proc_t *child = list_item(link, proc_t, p_child_link);
+                        if(child->p_state == PROC_DEAD){
+                                *status = child->p_status;
+                                list_remove(link);
+                                return child->p_pid;
+                        }
+                        link = link->l_next;
+                }
+                sched_sleep_on(&(curproc->p_wait));
+        }
+
+        //Find the child proc with pid == pid
+        proc_t *child = NULL;
+        list_link_t *link = curproc->p_children.l_next;
+        while(link != curproc->p_children){
+                proc_t *tc = list_item(link, proc_t, p_child_link);
+                if(tc->p_pid == pid){
+                        child = tc;
+                        break;
+                }
+                link = link->l_next;
+        }
+        if(child == NULL)
+                return -ECHILD;
+
+        while(child->p_state != PROC_DEAD){
+                sched_sleep_on(&(curproc->p_wait));
+        }
+        *status = child->p_status;
         //remove the process from queue
         list_remove(link);
-        return childProc->p_pid;
+        return child->p_pid;
 }
 
 /*
