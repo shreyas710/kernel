@@ -224,7 +224,7 @@ proc_create(char *name)
         struct proc *p1 = (struct proc*) slab_obj_alloc(proc_allocator);
         int pid = _proc_getid();
         p1->p_pid = pid;
-        p1->p_comm = name;
+        strcpy(p1->p_comm, name);
         //Tpage directory of process
         pagedir_t *p_pagedir;
         p_pagedir = pt_create_pagedir();
