@@ -365,7 +365,7 @@ do_waitpid(pid_t pid, int options, int *status)
                 return -ECHILD;
         }
         sched_sleep_on(&(curproc->p_wait));
-
+        *status = childProc->p_status;
         return childProc->p_pid;
 }
 
