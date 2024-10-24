@@ -366,6 +366,8 @@ do_waitpid(pid_t pid, int options, int *status)
         }
         sched_sleep_on(&(curproc->p_wait));
         *status = childProc->p_status;
+        //remove the process from queue
+        list_remove(link);
         return childProc->p_pid;
 }
 
