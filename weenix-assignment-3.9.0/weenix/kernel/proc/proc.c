@@ -364,7 +364,7 @@ do_waitpid(pid_t pid, int options, int *status)
         }
         while(pid == -1){
                 list_link_t *link = curproc->p_children.l_next;
-                while(link != curproc->p_children){
+                while(link != &(curproc->p_children)){
                         proc_t *child = list_item(link, proc_t, p_child_link);
                         if(child->p_state == PROC_DEAD){
                                 *status = child->p_status;
@@ -379,7 +379,7 @@ do_waitpid(pid_t pid, int options, int *status)
         //Find the child proc with pid == pid
         proc_t *child = NULL;
         list_link_t *link = curproc->p_children.l_next;
-        while(link != curproc->p_children){
+        while(link != &(curproc->p_children)){
                 proc_t *tc = list_item(link, proc_t, p_child_link);
                 if(tc->p_pid == pid){
                         child = tc;
