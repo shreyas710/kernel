@@ -209,10 +209,15 @@ initproc_run(int arg1, void *arg2)
 
                 kshell_t *kshell = kshell_create(0);
                 int sunghanTest(kshell_t *ksh, int argc, char **argv){
-                        sunghan_test(arg1, arg2);
+                        sunghan_test(0, NULL);
                         return 0;
                 }
-                kshell_add_command("sunghanTest", sunghan_test, "Run the sunghan test. Has no arguments")
+                int sunghanDeadlockTest(kshell_t *ksh, int argc, char **argv){
+                        sunghan_deadlock_test(0, NULL);
+                        return 0;
+                }
+                kshell_add_command("sunghanTest", sunghanTest, "Run the sunghan test. Has no arguments");
+                kshell_add_command("sunghanDTest", sunghanDeadlockTest, "Run the sunghan deadloack test. Has no arguments");
                 if (NULL == kshell) panic("init: Couldn't create kernel shell\n");
                 while (kshell_execute_next(kshell));
                 kshell_destroy(kshell);
