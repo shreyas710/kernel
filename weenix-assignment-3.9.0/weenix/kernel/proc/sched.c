@@ -140,7 +140,7 @@ sched_cancel(struct kthread *kthr)
         // NOT_YET_IMPLEMENTED("PROCS: sched_cancel");
         kthr->kt_cancelled = 1;
         if(kthr->kt_state == KT_SLEEP_CANCELLABLE){
-                ktqueue_dequeue(kthr->kt_wchan);
+                ktqueue_remove(kthr->kt_wchan, kthr);
                 kthr->kt_state = KT_RUN;
                 sched_make_runnable(kthr);
         }
