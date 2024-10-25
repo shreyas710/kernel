@@ -208,6 +208,10 @@ initproc_run(int arg1, void *arg2)
         #ifdef __DRIVERS__
 
                 kshell_t *kshell = kshell_create(0);
+                int sunghanTest(kshell_t *ksh, int argc, char **argv){
+                        sunghan_test(arg1, arg2);
+                }
+                kshell_add_command("sunghanTest", sunghan_test, "Run the sunghan test. Has no arguments")
                 if (NULL == kshell) panic("init: Couldn't create kernel shell\n");
                 while (kshell_execute_next(kshell));
                 kshell_destroy(kshell);
