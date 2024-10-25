@@ -301,12 +301,16 @@ proc_cleanup(int status)
 void
 proc_kill(proc_t *p, int status)
 {
-        // NOT_YET_IMPLEMENTED("PROCS: proc_kill");
-        // list_link_t *link = p->p_children.l_next;
-        // while(link != &(p->p_children)){
-        //         proc_t *child = list_item(link, proc_t, p_child_link);
-        //         proc_kill(child, status);
-        //         link = link->l_next;
+        // NOT_YET_IMPLEMENTED("PROCS: proc_kill");\
+        list_link_t *link = p->p_children.l_next;
+        while(link != &(p->p_children)){
+                proc_t *child = list_item(link, proc_t, p_child_link);
+                proc_kill(child, status);
+                link = link->l_next;
+        }
+        if(p == curproc){
+                do_exit(status);
+        }
         list_link_t *link;
         link = p->p_threads.l_next;
         kthread_t *th = list_item(link, kthread_t, kt_plink);
@@ -325,7 +329,7 @@ proc_kill(proc_t *p, int status)
 void
 proc_kill_all()
 {
-        NOT_YET_IMPLEMENTED("PROCS: proc_kill_all");
+        proc_kill(curproc);
 }
 
 /*
