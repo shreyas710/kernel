@@ -119,6 +119,9 @@ int
 sched_cancellable_sleep_on(ktqueue_t *q)
 {
         // NOT_YET_IMPLEMENTED("PROCS: sched_cancellable_sleep_on");
+        if(curthr->kt_cancelled){
+                return -EINTR;
+        }
         curthr->kt_state = KT_SLEEP_CANCELLABLE;
         ktqueue_enqueue(q, curthr);
         sched_switch();
