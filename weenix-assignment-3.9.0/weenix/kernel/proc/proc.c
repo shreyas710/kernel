@@ -311,6 +311,7 @@ proc_kill(proc_t *p, int status)
         kthread_t *th = list_item(p->p_threads.l_next, kthread_t, kt_qlink);
         kthread_cancel(th, (void *)status);
         p->p_state = PROC_DEAD;
+        p->p_status = status;
 }
 
 /*
