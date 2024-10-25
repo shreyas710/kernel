@@ -285,10 +285,8 @@ proc_cleanup(int status)
                 }
                 link = nextLink;
         }
-        curproc->p_status = status;
+        // curproc->p_status = status;
         curproc->p_state = PROC_DEAD;
-        kthread_t *kt = list_item(curproc->p_threads.l_next, kthread_t, kt_plink);
-        kthread_destroy(kt);
         //Wake parent
         sched_broadcast_on(&(curproc->p_pproc->p_wait));
 }
@@ -351,8 +349,8 @@ proc_thread_exited(void *retval)
         //         kthread_t *th = list_item(curproc->p_threads.l_next, kthread_t, kt_qlink);
         //         sched_make_runnable(th);
         // }
-        int st = retval;
-        proc_cleanup(st);
+        curproc->p_status = (int)retval;
+        proc_cleanup(curproc->p_status);
         sched_switch();
 }
 
@@ -387,6 +385,8 @@ do_waitpid(pid_t pid, int options, int *status)
                                 *status = child->p_status;
                                 list_remove(link);
                                 int retPid = child->p_pid;
+                                kthread_t *kt = list_item(child->p_threads.l_next, kthread_t, kt_plink);
+                                kthread_destroy(kt);
                                 slab_obj_free(proc_allocator, child);
                                 return retPid;
                         }
@@ -413,9 +413,13 @@ do_waitpid(pid_t pid, int options, int *status)
                 sched_sleep_on(&(curproc->p_wait));
         }
         *status = child->p_status;
+        int retval = child->p_pid;
         //remove the process from queue
         list_remove(link);
-        return child->p_pid;
+        kthread_t *kt = list_item(child->p_threads.l_next, kthread_t, kt_plink);
+        kthread_destroy(kt);
+        slab_obj_free(proc_allocator, child);
+        return retval;
 }
 
 /*
