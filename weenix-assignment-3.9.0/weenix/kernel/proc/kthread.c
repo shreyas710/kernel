@@ -112,6 +112,9 @@ kthread_create(struct proc *p, kthread_func_t func, long arg1, void *arg2)
         thread->kt_proc = p;
         thread->kt_wchan = NULL;
         thread->kt_cancelled = 0;
+        //Add self to proc queue
+        list_init(&(p->p_threads));
+        list_insert_before(&(p->p_threads), &(thread->kt_plink));
         return thread;
 }
 
@@ -132,7 +135,17 @@ kthread_create(struct proc *p, kthread_func_t func, long arg1, void *arg2)
 void
 kthread_cancel(kthread_t *kthr, void *retval)
 {
-        NOT_YET_IMPLEMENTED("PROCS: kthread_cancel");
+        // NOT_YET_IMPLEMENTED("PROCS: kthread_cancel");
+        if(kthr == curthr){
+                kthread_exit(retval);
+        }
+        else{
+                if(kthr->kt_state == KT_SLEEP_CANCELLABLE){
+                        sched_cancel(kthr);
+                }
+                kthr->kt_cancelled = 1;
+                kthr->kt_retval = retval;
+        }
 }
 
 /*
@@ -154,7 +167,7 @@ void
 kthread_exit(void *retval)
 {
         //NOT_YET_IMPLEMENTED("PROCS: kthread_exit");
-        dbgq(DBG_TEST, "\n-------------------------- KThread Exit called---------------------------------------------------\n");
+        // dbgq(DBG_TEST, "\n-------------------------- KThread Exit called---------------------------------------------------\n");
         curthr->kt_retval =  retval;
         curthr->kt_state = KT_EXITED;
         proc_thread_exited(retval);

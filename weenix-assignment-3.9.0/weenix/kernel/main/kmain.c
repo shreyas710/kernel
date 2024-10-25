@@ -71,7 +71,9 @@ void      *idleproc_run(int arg1, void *arg2);
 kthread_t *initproc_create(void);
 void      *initproc_run(int arg1, void *arg2);
 void      *final_shutdown(void);
-
+extern void *faber_thread_test(int arg1, void *arg2);
+extern void *sunghan_deadlock_test(int arg1, void *arg2);
+extern void *sunghan_test(int arg1, void *arg2);
 /**
  * This function is called from kmain, however it is not running in a
  * thread context yet. It should create the idle process which will
@@ -96,8 +98,6 @@ bootstrap(int arg1, void *arg2)
         // NOT_YET_IMPLEMENTED("PROCS: bootstrap");
         proc_t* pidle = proc_create("idle");
         kthread_t* kt = kthread_create(pidle, idleproc_run, arg1, arg2);
-        list_init(&(pidle->p_threads));
-        list_insert_before(&(pidle->p_threads), &(kt->kt_plink));
         curproc = pidle;
         curthr = kt;
         context_make_active(&(kt->kt_ctx));
@@ -170,8 +170,6 @@ initproc_create(void)
         // NOT_YET_IMPLEMENTED("PROCS: initproc_create");
         proc_t* p = proc_create("init");
         kthread_t* kt = kthread_create(p, initproc_run, NULL, NULL);
-        list_init(&(p->p_threads));
-        list_insert_before(&(p->p_threads), &(kt->kt_plink));
         list_link_t *link = p->p_threads.l_next;
         return kt;
 }
@@ -192,6 +190,29 @@ void *
 initproc_run(int arg1, void *arg2)
 {
         // NOT_YET_IMPLEMENTED("PROCS: initproc_run");
-        dbgq(DBG_TEST, "INIT thread has been run\n");
+
+         #if CS402INITCHOICE > 0
+                #if CS402INITCHOICE > 1
+                        sunghan_deadlock_test(arg1, arg2);
+                #else
+                        sunghan_test(arg1, arg2);
+                #endif
+        #else
+                proc_t *p = proc_create("faber_test");
+                kthread_t *th = kthread_create(p, faber_thread_test, arg1, arg2);
+                sched_make_runnable(th);
+                int status;
+                int child = do_waitpid(-1, 0, &status);
+        #endif
+
+        #ifdef __DRIVERS__
+
+                kshell_t *kshell = kshell_create(0);
+                if (NULL == kshell) panic("init: Couldn't create kernel shell\n");
+                while (kshell_execute_next(kshell));
+                kshell_destroy(kshell);
+
+        #endif /* __DRIVERS__ */
+
         return NULL;
 }

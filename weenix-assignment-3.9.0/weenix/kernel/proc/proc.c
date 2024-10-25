@@ -224,7 +224,7 @@ proc_create(char *name)
         struct proc *p1 = (struct proc*) slab_obj_alloc(proc_allocator);
         int pid = _proc_getid();
         p1->p_pid = pid;
-
+        strcpy(p1->p_comm, name);
         //Tpage directory of process
         pagedir_t *p_pagedir;
         p_pagedir = pt_create_pagedir();
@@ -235,7 +235,7 @@ proc_create(char *name)
         sched_queue_init(&(p1->p_wait));
         //add the child process to parent's child queue
         if(pid != 0){
-                list_insert_before(&(curproc->p_children), &(p1->p_child_link));
+                list_insert_tail(&(curproc->p_children), &(p1->p_child_link));
         }
 
         if(pid == 1){
@@ -301,7 +301,22 @@ proc_cleanup(int status)
 void
 proc_kill(proc_t *p, int status)
 {
-        NOT_YET_IMPLEMENTED("PROCS: proc_kill");
+        // NOT_YET_IMPLEMENTED("PROCS: proc_kill");
+        list_link_t *link = p->p_children.l_next;
+        while(link != &(p->p_children)){
+                proc_t *child = list_item(link, proc_t, p_child_link);
+                proc_kill(child, status);
+                link = link->l_next;
+        }
+        if(p == curproc){
+                do_exit(status);
+        }
+        link = p->p_threads.l_next;
+        kthread_t *th = list_item(link, kthread_t, kt_plink);
+        sched_cancel(th);
+        // kthread_cancel(th, (void *)status);
+        // p->p_state = PROC_DEAD;
+        // p->p_status = status;
 }
 
 /*
@@ -313,7 +328,7 @@ proc_kill(proc_t *p, int status)
 void
 proc_kill_all()
 {
-        NOT_YET_IMPLEMENTED("PROCS: proc_kill_all");
+        proc_kill(curproc, -1);
 }
 
 /*
@@ -334,7 +349,7 @@ proc_thread_exited(void *retval)
         //         sched_make_runnable(th);
         // }
 
-        curproc->p_status = 0;
+        curproc->p_status = (int)retval;
         proc_cleanup(curproc->p_status);
         sched_switch();
 }
@@ -359,10 +374,44 @@ do_waitpid(pid_t pid, int options, int *status)
 {
         // NOT_YET_IMPLEMENTED("PROCS: do_waitpid");
         //Before switching to context to next thread add self to queue
-        dbgq(DBG_TEST, "\n-------------------------- Do wait going to spleep---------------------------------------------------\n");
-        sched_sleep_on(&(curproc->p_wait));
-        dbgq(DBG_TEST, "\n-------------------------- Do wait Awoke---------------------------------------------------\n");
-        return 1;
+        if(list_empty(&(curproc->p_children))){
+                return -ECHILD;
+        }
+        while(pid == -1){
+                list_link_t *link = curproc->p_children.l_next;
+                while(link != &(curproc->p_children)){
+                        proc_t *child = list_item(link, proc_t, p_child_link);
+                        if(child->p_state == PROC_DEAD){
+                                *status = child->p_status;
+                                list_remove(link);
+                                return child->p_pid;
+                        }
+                        link = link->l_next;
+                }
+                sched_sleep_on(&(curproc->p_wait));
+        }
+
+        //Find the child proc with pid == pid
+        proc_t *child = NULL;
+        list_link_t *link = curproc->p_children.l_next;
+        while(link != &(curproc->p_children)){
+                proc_t *tc = list_item(link, proc_t, p_child_link);
+                if(tc->p_pid == pid){
+                        child = tc;
+                        break;
+                }
+                link = link->l_next;
+        }
+        if(child == NULL)
+                return -ECHILD;
+
+        while(child->p_state != PROC_DEAD){
+                sched_sleep_on(&(curproc->p_wait));
+        }
+        *status = child->p_status;
+        //remove the process from queue
+        list_remove(link);
+        return child->p_pid;
 }
 
 /*
@@ -374,5 +423,6 @@ do_waitpid(pid_t pid, int options, int *status)
 void
 do_exit(int status)
 {
-        NOT_YET_IMPLEMENTED("PROCS: do_exit");
+        //NOT_YET_IMPLEMENTED("PROCS: do_exit");
+        kthread_cancel(curthr, (void *)status);
 }
