@@ -189,22 +189,20 @@ void
 sched_switch(void)
 {
         kthread_t *oldThread;
-        // uint8_t oldIPL = intr_getipl();
-        // intr_setipl(IPL_HIGH);
-        intr_disable();
+        uint8_t oldIPL = intr_getipl();
+        intr_setipl(IPL_HIGH);
         // NOT_YET_IMPLEMENTED("PROCS: sched_switch");
         while(sched_queue_empty(&kt_runq)){
-                dbg(DBG_TEST, "Waiting for Interrupt\n");
+                intr_setipl(IPL_LOW);
                 intr_wait();
-                dbg(DBG_TEST, "Interrupt occured!\n");
+                intr_setipl(IPL_HIGH);
         }
         kthread_t *th = ktqueue_dequeue(&kt_runq);
-        intr_enable();
         oldThread = curthr;
         curproc = th->kt_proc;
         curthr = th; 
         context_switch(&(oldThread->kt_ctx), &(th->kt_ctx));
-        // intr_setipl(oldIPL);
+        intr_setipl(oldIPL);
 }
 
 /*
@@ -224,11 +222,9 @@ void
 sched_make_runnable(kthread_t *thr)
 {
         // NOT_YET_IMPLEMENTED("PROCS: sched_make_runnable");
-        // uint8_t oldIPL = intr_getipl();
-        // intr_setipl(IPL_HIGH);
-        intr_disable();
+        uint8_t oldIPL = intr_getipl();
+        intr_setipl(IPL_HIGH);
         ktqueue_enqueue(&kt_runq, thr);
-        intr_enable();
-        // intr_setipl(oldIPL);
+        intr_setipl(oldIPL);
 }
 
