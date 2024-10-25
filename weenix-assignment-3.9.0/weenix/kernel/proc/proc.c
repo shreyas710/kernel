@@ -312,6 +312,7 @@ proc_kill(proc_t *p, int status)
         if(p == curproc){
                 do_exit(status);
         }
+        p->p_status = status;
         link = p->p_threads.l_next;
         kthread_t *th = list_item(link, kthread_t, kt_plink);
         sched_cancel(th);
