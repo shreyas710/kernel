@@ -33,7 +33,11 @@
 void
 kmutex_init(kmutex_t *mtx)
 {
-        NOT_YET_IMPLEMENTED("PROCS: kmutex_init");
+        // NOT_YET_IMPLEMENTED("PROCS: kmutex_init");
+        list_init(&(mtx->km_waitq.tq_list));
+        mtx->km_waitq.tq_size = 0;
+        mtx->km_holder = NULL;
+        
 }
 
 /*
@@ -45,7 +49,12 @@ kmutex_init(kmutex_t *mtx)
 void
 kmutex_lock(kmutex_t *mtx)
 {
-        NOT_YET_IMPLEMENTED("PROCS: kmutex_lock");
+        // NOT_YET_IMPLEMENTED("PROCS: kmutex_lock");
+        KASSERT(mtx->km_holder == curthr);
+        if(mtx->km_holder != NULL){
+                sched_sleep_on(&(mtx->km_waitq));
+        }
+        mtx->km_holder = curthr;
 }
 
 /*
@@ -55,7 +64,16 @@ kmutex_lock(kmutex_t *mtx)
 int
 kmutex_lock_cancellable(kmutex_t *mtx)
 {
-        NOT_YET_IMPLEMENTED("PROCS: kmutex_lock_cancellable");
+        //NOT_YET_IMPLEMENTED("PROCS: kmutex_lock_cancellable");
+        KASSERT(mtx->km_holder == curthr);
+        if(mtx->km_holder != NULL){
+                sched_sleep_on(&(mtx->km_waitq));
+        }
+        if(curthr->kt_cancelled){
+                kmutex_unlock(mtx);
+                return 1;
+        }
+        mtx->km_holder = curthr;
         return 0;
 }
 
@@ -75,5 +93,12 @@ kmutex_lock_cancellable(kmutex_t *mtx)
 void
 kmutex_unlock(kmutex_t *mtx)
 {
-        NOT_YET_IMPLEMENTED("PROCS: kmutex_unlock");
+        //NOT_YET_IMPLEMENTED("PROCS: kmutex_unlock");
+        if(list_empty(&(mtx->km_waitq.tq_list))){
+                mtx->km_holder = NULL;
+        }
+        else{
+                kthread_t *th = sched_wakeup_on(&(mtx->km_waitq));
+                mtx->km_holder = th;
+        }
 }
