@@ -72,6 +72,7 @@ kthread_t *initproc_create(void);
 void      *initproc_run(int arg1, void *arg2);
 void      *final_shutdown(void);
 extern void *faber_thread_test(int arg1, void *arg2);
+extern void *sunghan_deadlock_test(int arg1, void *arg2)
 /**
  * This function is called from kmain, however it is not running in a
  * thread context yet. It should create the idle process which will
@@ -188,6 +189,7 @@ void *
 initproc_run(int arg1, void *arg2)
 {
         // NOT_YET_IMPLEMENTED("PROCS: initproc_run");
+        sunghan_deadlock_test(arg1, arg2);
         proc_t *p = proc_create("faber_test");
         kthread_t *th = kthread_create(p, faber_thread_test, arg1, arg2);
         sched_make_runnable(th);
