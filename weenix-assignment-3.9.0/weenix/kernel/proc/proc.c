@@ -328,7 +328,7 @@ proc_kill(proc_t *p, int status)
 void
 proc_kill_all()
 {
-        proc_kill(curproc);
+        proc_kill(curproc, -1);
 }
 
 /*
