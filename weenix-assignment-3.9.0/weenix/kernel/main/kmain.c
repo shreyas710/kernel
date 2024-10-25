@@ -193,5 +193,13 @@ initproc_run(int arg1, void *arg2)
         sched_make_runnable(th);
         int status;
         int child = do_waitpid(-1, 0, &status);
+        #ifdef __DRIVERS__
+
+        kshell_t *kshell = kshell_create(0);
+        if (NULL == kshell) panic("init: Couldn't create kernel shell\n");
+        while (kshell_execute_next(kshell));
+        kshell_destroy(kshell);
+
+        #endif /* __DRIVERS__ */
         return NULL;
 }
