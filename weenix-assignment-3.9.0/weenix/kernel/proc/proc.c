@@ -301,7 +301,7 @@ proc_cleanup(int status)
 void
 proc_kill(proc_t *p, int status)
 {
-        // NOT_YET_IMPLEMENTED("PROCS: proc_kill");\
+        // NOT_YET_IMPLEMENTED("PROCS: proc_kill");
         list_link_t *link = p->p_children.l_next;
         while(link != &(p->p_children)){
                 proc_t *child = list_item(link, proc_t, p_child_link);
@@ -311,7 +311,6 @@ proc_kill(proc_t *p, int status)
         if(p == curproc){
                 do_exit(status);
         }
-        list_link_t *link;
         link = p->p_threads.l_next;
         kthread_t *th = list_item(link, kthread_t, kt_plink);
         sched_cancel(th);
