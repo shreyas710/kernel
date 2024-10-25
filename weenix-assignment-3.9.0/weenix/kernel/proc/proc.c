@@ -307,9 +307,11 @@ proc_kill(proc_t *p, int status)
         //         proc_t *child = list_item(link, proc_t, p_child_link);
         //         proc_kill(child, status);
         //         link = link->l_next;
-        // }
-        kthread_t *th = list_item(p->p_threads.l_next, kthread_t, kt_qlink);
-        kthread_cancel(th, (void *)status);
+        list_link_t *link;
+        link = p->p_threads.l_next;
+        kthread_t *th = list_item(link, kthread_t, kt_plink);
+        sched_cancel(th);
+        // kthread_cancel(th, (void *)status);
         // p->p_state = PROC_DEAD;
         // p->p_status = status;
 }
