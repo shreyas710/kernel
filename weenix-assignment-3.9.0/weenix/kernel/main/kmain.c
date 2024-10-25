@@ -210,6 +210,7 @@ initproc_run(int arg1, void *arg2)
                 kshell_t *kshell = kshell_create(0);
                 int sunghanTest(kshell_t *ksh, int argc, char **argv){
                         sunghan_test(arg1, arg2);
+                        return 0;
                 }
                 kshell_add_command("sunghanTest", sunghan_test, "Run the sunghan test. Has no arguments")
                 if (NULL == kshell) panic("init: Couldn't create kernel shell\n");
