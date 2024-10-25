@@ -208,6 +208,33 @@ initproc_run(int arg1, void *arg2)
         #ifdef __DRIVERS__
 
                 kshell_t *kshell = kshell_create(0);
+                int sunghanTest(kshell_t *ksh, int argc, char **argv){
+                    proc_t *p = proc_create("sunghan_deadlock_test");
+                    kthread_t *th = kthread_create(p, sunghan_test, arg1, arg2);
+                    sched_make_runnable(th);
+                    int status;
+                    int child = do_waitpid(-1, 0, &status);
+                    return status;
+                }
+                int sunghanDeadlockTest(kshell_t *ksh, int argc, char **argv){
+                    proc_t *p = proc_create("sunghan_deadlock_test");
+                    kthread_t *th = kthread_create(p, sunghan_deadlock_test, arg1, arg2);
+                    sched_make_runnable(th);
+                    int status;
+                    int child = do_waitpid(-1, 0, &status);
+                    return status;
+                }
+                int faberTest(kshell_t *ksh, int argc, char **argv){
+                    proc_t *p = proc_create("faber_test");
+                    kthread_t *th = kthread_create(p, faber_thread_test, arg1, arg2);
+                    sched_make_runnable(th);
+                    int status;
+                    int child = do_waitpid(-1, 0, &status);
+                    return status;
+                }
+                kshell_add_command("sunghanTest", sunghanTest, "Run the sunghan test. Has no arguments");
+                kshell_add_command("sunghanDTest", sunghanDeadlockTest, "Run the sunghan deadloack test. Has no arguments");
+                kshell_add_command("faberTest", faberTest, "Run the faber tests. Has no arguments");
                 if (NULL == kshell) panic("init: Couldn't create kernel shell\n");
                 while (kshell_execute_next(kshell));
                 kshell_destroy(kshell);
