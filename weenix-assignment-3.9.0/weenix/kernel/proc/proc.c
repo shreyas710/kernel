@@ -285,6 +285,7 @@ proc_cleanup(int status)
                 }
                 link = nextLink;
         }
+        // curproc->p_status = status;
         curproc->p_state = PROC_DEAD;
         //Wake parent
         sched_broadcast_on(&(curproc->p_pproc->p_wait));
@@ -311,6 +312,7 @@ proc_kill(proc_t *p, int status)
         if(p == curproc){
                 do_exit(status);
         }
+        p->p_status = status;
         link = p->p_threads.l_next;
         kthread_t *th = list_item(link, kthread_t, kt_plink);
         sched_cancel(th);
@@ -348,7 +350,6 @@ proc_thread_exited(void *retval)
         //         kthread_t *th = list_item(curproc->p_threads.l_next, kthread_t, kt_qlink);
         //         sched_make_runnable(th);
         // }
-
         curproc->p_status = (int)retval;
         proc_cleanup(curproc->p_status);
         sched_switch();
@@ -384,7 +385,11 @@ do_waitpid(pid_t pid, int options, int *status)
                         if(child->p_state == PROC_DEAD){
                                 *status = child->p_status;
                                 list_remove(link);
-                                return child->p_pid;
+                                int retPid = child->p_pid;
+                                kthread_t *kt = list_item(child->p_threads.l_next, kthread_t, kt_plink);
+                                kthread_destroy(kt);
+                                slab_obj_free(proc_allocator, child);
+                                return retPid;
                         }
                         link = link->l_next;
                 }
@@ -409,9 +414,13 @@ do_waitpid(pid_t pid, int options, int *status)
                 sched_sleep_on(&(curproc->p_wait));
         }
         *status = child->p_status;
+        int retval = child->p_pid;
         //remove the process from queue
         list_remove(link);
-        return child->p_pid;
+        kthread_t *kt = list_item(child->p_threads.l_next, kthread_t, kt_plink);
+        kthread_destroy(kt);
+        slab_obj_free(proc_allocator, child);
+        return retval;
 }
 
 /*
