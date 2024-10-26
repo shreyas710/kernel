@@ -224,23 +224,25 @@ proc_create(char *name)
         struct proc *p1 = (struct proc*) slab_obj_alloc(proc_allocator);
         int pid = _proc_getid();
         p1->p_pid = pid;
-        strcpy(p1->p_comm, name);
-        //Tpage directory of process
-        pagedir_t *p_pagedir;
-        p_pagedir = pt_create_pagedir();
-        p1->p_pagedir = p_pagedir;
+        strncpy(p1->p_comm, name, PROC_NAME_LEN); 
+        p1->p_comm[PROC_NAME_LEN-1] = '\0'; 
+
+        p1->p_pagedir = pt_create_pagedir();
         p1->p_state = PROC_RUNNING;
         p1->p_pproc = curproc;
+        
         list_init(&(p1->p_children));
+        list_init(&(p1->p_threads));
         sched_queue_init(&(p1->p_wait));
-        //add the child process to parent's child queue
+
         if(pid != 0){
                 list_insert_tail(&(curproc->p_children), &(p1->p_child_link));
         }
 
-        if(pid == 1){
+        if(pid == PID_INIT){
                 proc_initproc = p1;
         }
+
         return p1;
 }
 
@@ -271,24 +273,23 @@ proc_create(char *name)
 void
 proc_cleanup(int status)
 {
-        // NOT_YET_IMPLEMENTED("PROCS: proc_cleanup");
-        //Reparent
-        list_link_t *link;
-        link = curproc->p_children.l_next;
-        while(link != curproc->p_children.l_next){
-                list_link_t *nextLink = link->l_next;
-                proc_t* childProc = list_item(link, proc_t, p_child_link);
-                if(childProc->p_state == PROC_RUNNING){
-                        childProc->p_pproc = proc_initproc;
-                        list_remove(link);
-                        list_insert_tail(&(proc_initproc->p_children), &(childProc->p_child_link));
-                }
-                link = nextLink;
-        }
-        // curproc->p_status = status;
-        curproc->p_state = PROC_DEAD;
-        //Wake parent
-        sched_broadcast_on(&(curproc->p_pproc->p_wait));
+    // NOT_YET_IMPLEMENTED("PROCS: proc_cleanup");
+    list_link_t *link;
+    link = curproc->p_children.l_next;
+    while(link != curproc->p_children.l_next){
+            list_link_t *nextLink = link->l_next;
+            proc_t* childProc = list_item(link, proc_t, p_child_link);
+            if(childProc->p_state == PROC_RUNNING){
+                    childProc->p_pproc = proc_initproc;
+                    list_remove(link);
+                    list_insert_tail(&(proc_initproc->p_children), &(childProc->p_child_link));
+            }
+            link = nextLink;
+    }
+    // curproc->p_status = status;
+    curproc->p_state = PROC_DEAD;
+    //Wake parent
+    sched_broadcast_on(&(curproc->p_pproc->p_wait));
 }
 
 /*
@@ -303,22 +304,11 @@ void
 proc_kill(proc_t *p, int status)
 {
         // NOT_YET_IMPLEMENTED("PROCS: proc_kill");
-        list_link_t *link = p->p_children.l_next;
-        while(link != &(p->p_children)){
-                proc_t *child = list_item(link, proc_t, p_child_link);
-                proc_kill(child, status);
-                link = link->l_next;
-        }
-        if(p == curproc){
-                do_exit(status);
-        }
-        p->p_status = status;
-        link = p->p_threads.l_next;
-        kthread_t *th = list_item(link, kthread_t, kt_plink);
-        sched_cancel(th);
-        // kthread_cancel(th, (void *)status);
-        // p->p_state = PROC_DEAD;
-        // p->p_status = status;
+    if(p == curproc){
+            do_exit(status);
+            return;
+    }
+    kthread_cancel(list_head(&(p->p_threads), kthread_t, kt_plink), (void *) status);
 }
 
 /*
@@ -330,7 +320,16 @@ proc_kill(proc_t *p, int status)
 void
 proc_kill_all()
 {
-        proc_kill(curproc, -1);
+    proc_t *p;
+    list_iterate_begin(&_proc_list, p, proc_t, p_list_link) {    
+        if (p->p_pproc && p->p_pproc->p_pid != PID_IDLE && p != curproc){
+                proc_kill(p, 0);
+        }            
+    } list_iterate_end();
+    
+    if (curproc->p_pproc && curproc->p_pproc->p_pid != PID_IDLE) {
+            proc_kill(curproc, 0);
+    }
 }
 
 /*
@@ -345,13 +344,7 @@ void
 proc_thread_exited(void *retval)
 {
         //NOT_YET_IMPLEMENTED("PROCS: proc_thread_exited");
-        //Later write code to schedule next thread in queue
-        // while(!list_empty(curproc->p_threads)){
-        //         kthread_t *th = list_item(curproc->p_threads.l_next, kthread_t, kt_qlink);
-        //         sched_make_runnable(th);
-        // }
-        curproc->p_status = (int)retval;
-        proc_cleanup(curproc->p_status);
+        proc_cleanup((int)retval);
         sched_switch();
 }
 
@@ -433,5 +426,5 @@ void
 do_exit(int status)
 {
         //NOT_YET_IMPLEMENTED("PROCS: do_exit");
-        kthread_cancel(curthr, (void *)status);
+        kthread_exit((void*) status);
 }

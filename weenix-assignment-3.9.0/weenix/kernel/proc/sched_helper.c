@@ -43,17 +43,19 @@ sched_sleep_on(ktqueue_t *q)
         // NOT_YET_IMPLEMENTED("PROCS: sched_sleep_on");
         curthr->kt_state = KT_SLEEP;
         ktqueue_enqueue(q, curthr);
-        sched_switch(); //give up CPU
+        sched_switch(); 
 }
 
 kthread_t *
 sched_wakeup_on(ktqueue_t *q)
 {
         // NOT_YET_IMPLEMENTED("PROCS: sched_wakeup_on");
-        kthread_t *th = ktqueue_dequeue(q);
-        th->kt_state = KT_RUN;
-        sched_make_runnable(th);
-        return th;
+        if(q->tq_size != 0) {
+                kthread_t *th = ktqueue_dequeue(q);
+                sched_make_runnable(th);
+                return th;
+        }
+        return NULL;
 }
 
 void
@@ -62,7 +64,6 @@ sched_broadcast_on(ktqueue_t *q)
         // NOT_YET_IMPLEMENTED("PROCS: sched_broadcast_on");
         kthread_t *th;
         while((th = ktqueue_dequeue(q)) != NULL){
-                th->kt_state = KT_RUN;
                 sched_make_runnable(th);
         }
 }

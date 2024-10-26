@@ -67,11 +67,10 @@ kmutex_lock_cancellable(kmutex_t *mtx)
         //NOT_YET_IMPLEMENTED("PROCS: kmutex_lock_cancellable");
         KASSERT(mtx->km_holder != curthr);
         if(mtx->km_holder != NULL){
-                sched_sleep_on(&(mtx->km_waitq));
-        }
-        if(curthr->kt_cancelled){
+            if(mtx->km_holder->kt_cancelled){
                 kmutex_unlock(mtx);
-                return 1;
+            }
+            return sched_cancellable_sleep_on(&(mtx->km_waitq));
         }
         mtx->km_holder = curthr;
         return 0;
