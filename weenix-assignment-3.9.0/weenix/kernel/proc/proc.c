@@ -379,6 +379,7 @@ do_waitpid(pid_t pid, int options, int *status)
                         if(child->p_state == PROC_DEAD){
                                 *status = child->p_status;
                                 list_remove(link);
+                                list_remove(&(child->p_list_link));
                                 int retPid = child->p_pid;
                                 kthread_t *kt = list_item(child->p_threads.l_next, kthread_t, kt_plink);
                                 kthread_destroy(kt);
@@ -410,6 +411,7 @@ do_waitpid(pid_t pid, int options, int *status)
         *status = child->p_status;
         //remove the process from queue
         list_remove(link);
+        list_remove(&(child->p_list_link));
         kthread_t *kt = list_item(child->p_threads.l_next, kthread_t, kt_plink);
         kthread_destroy(kt);
         slab_obj_free(proc_allocator, child);
