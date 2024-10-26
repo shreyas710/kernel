@@ -106,15 +106,18 @@ kthread_create(struct proc *p, kthread_func_t func, long arg1, void *arg2)
         // NOT_YET_IMPLEMENTED("PROCS: kthread_create");
         kthread_t *thread = (kthread_t*)slab_obj_alloc(kthread_allocator);
         thread->kt_kstack = alloc_stack();
-        context_t thread_ctx;
-        context_setup(&thread_ctx, func, arg1, arg2, thread->kt_kstack, DEFAULT_STACK_SIZE, p->p_pagedir);
-        thread->kt_ctx = thread_ctx;
+        thread->kt_retval = (void *)0;
+        thread->kt_errno = 0;
         thread->kt_proc = p;
         thread->kt_wchan = NULL;
         thread->kt_cancelled = 0;
-        //Add self to proc queue
-        list_init(&(p->p_threads));
+        thread->kt_state = KT_RUN;
+        list_link_init(&thread->kt_qlink);/* initialize the thread's links   */
+        list_link_init(&thread->kt_plink);
+
         list_insert_before(&(p->p_threads), &(thread->kt_plink));
+
+        context_setup(&thread->kt_ctx, func, arg1, arg2, thread->kt_kstack, DEFAULT_STACK_SIZE, p->p_pagedir);
         return thread;
 }
 
@@ -140,11 +143,11 @@ kthread_cancel(kthread_t *kthr, void *retval)
                 kthread_exit(retval);
         }
         else{
+                kthr->kt_cancelled = 1;
+                kthr->kt_retval = retval;
                 if(kthr->kt_state == KT_SLEEP_CANCELLABLE){
                         sched_cancel(kthr);
                 }
-                kthr->kt_cancelled = 1;
-                kthr->kt_retval = retval;
         }
 }
 

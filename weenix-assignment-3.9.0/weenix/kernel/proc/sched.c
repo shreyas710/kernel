@@ -144,7 +144,6 @@ sched_cancel(struct kthread *kthr)
         kthr->kt_cancelled = 1;
         if(kthr->kt_state == KT_SLEEP_CANCELLABLE){
                 ktqueue_remove(kthr->kt_wchan, kthr);
-                kthr->kt_state = KT_RUN;
                 sched_make_runnable(kthr);
         }
 }
@@ -195,8 +194,8 @@ sched_switch(void)
         while(sched_queue_empty(&kt_runq)){
                 intr_setipl(IPL_LOW);
                 intr_wait();
-                intr_setipl(IPL_HIGH);
         }
+        intr_setipl(IPL_HIGH);
         kthread_t *th = ktqueue_dequeue(&kt_runq);
         oldThread = curthr;
         curproc = th->kt_proc;
@@ -224,6 +223,7 @@ sched_make_runnable(kthread_t *thr)
         // NOT_YET_IMPLEMENTED("PROCS: sched_make_runnable");
         uint8_t oldIPL = intr_getipl();
         intr_setipl(IPL_HIGH);
+        thr->kt_state = KT_RUN;
         ktqueue_enqueue(&kt_runq, thr);
         intr_setipl(oldIPL);
 }
