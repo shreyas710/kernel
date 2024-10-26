@@ -63,3 +63,4 @@ kernel/proc/sched_helper.S
 *.S
 *.gdb*
 User/
+user/

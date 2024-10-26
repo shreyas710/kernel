@@ -344,6 +344,7 @@ void
 proc_thread_exited(void *retval)
 {
         //NOT_YET_IMPLEMENTED("PROCS: proc_thread_exited");
+        curproc->p_status = (int)retval;
         proc_cleanup((int)retval);
         sched_switch();
 }
