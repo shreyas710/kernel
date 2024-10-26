@@ -50,7 +50,9 @@ void
 kmutex_lock(kmutex_t *mtx)
 {
         // NOT_YET_IMPLEMENTED("PROCS: kmutex_lock");
-        KASSERT(mtx->km_holder != curthr);
+        KASSERT(curthr && (curthr != mtx->km_holder));
+        dbg(DBG_PRINT, "(GRADING1A 6.a)\n");
+
         if(mtx->km_holder != NULL){
                 sched_sleep_on(&(mtx->km_waitq));
         }
@@ -65,7 +67,10 @@ int
 kmutex_lock_cancellable(kmutex_t *mtx)
 {
         //NOT_YET_IMPLEMENTED("PROCS: kmutex_lock_cancellable");
-        KASSERT(mtx->km_holder != curthr);
+        KASSERT(curthr && (curthr != mtx->km_holder));
+        dbg(DBG_PRINT, "(GRADING1A 6.b)\n");
+        dbg(DBG_PRINT, "(GRADING1A 6.b)\n");
+
         if(mtx->km_holder != NULL){
             if(mtx->km_holder->kt_cancelled){
                 kmutex_unlock(mtx);
@@ -93,6 +98,9 @@ void
 kmutex_unlock(kmutex_t *mtx)
 {
         //NOT_YET_IMPLEMENTED("PROCS: kmutex_unlock");
+        KASSERT(curthr && (curthr == mtx->km_holder));
+        dbg(DBG_PRINT, "(GRADING1A 6.c)\n");
+
         if(list_empty(&(mtx->km_waitq.tq_list))){
                 mtx->km_holder = NULL;
         }
@@ -100,4 +108,7 @@ kmutex_unlock(kmutex_t *mtx)
                 kthread_t *th = sched_wakeup_on(&(mtx->km_waitq));
                 mtx->km_holder = th;
         }
+
+        KASSERT(curthr != mtx->km_holder);
+        dbg(DBG_PRINT, "(GRADING1A 6.c)\n");
 }

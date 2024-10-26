@@ -239,6 +239,10 @@ proc_create(char *name)
                 list_insert_tail(&(curproc->p_children), &(p1->p_child_link));
         }
 
+        KASSERT(PID_IDLE != pid || list_empty(&_proc_list));
+        KASSERT(PID_INIT != pid || PID_IDLE == curproc->p_pid);
+        dbg(DBG_PRINT, "(GRADING1A 2.a)\n");
+
         if(pid == PID_INIT){
                 proc_initproc = p1;
         }
@@ -274,6 +278,11 @@ void
 proc_cleanup(int status)
 {
     // NOT_YET_IMPLEMENTED("PROCS: proc_cleanup");
+    KASSERT(NULL != proc_initproc); 
+    KASSERT(1 <= curproc->p_pid);
+    KASSERT(NULL != curproc->p_pproc); 
+    dbg(DBG_PRINT, "(GRADING1A 2.b)\n");
+
     list_link_t *link;
     link = curproc->p_children.l_next;
     while(link != curproc->p_children.l_next){
@@ -288,6 +297,10 @@ proc_cleanup(int status)
     }
     // curproc->p_status = status;
     curproc->p_state = PROC_DEAD;
+
+    KASSERT(NULL != curproc->p_pproc);
+    KASSERT(KT_EXITED == curthr->kt_state);
+    dbg(DBG_PRINT, "(GRADING1A 2.b)\n");
     //Wake parent
     sched_broadcast_on(&(curproc->p_pproc->p_wait));
 }

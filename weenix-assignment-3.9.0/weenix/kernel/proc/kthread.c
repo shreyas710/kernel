@@ -104,6 +104,9 @@ kthread_t *
 kthread_create(struct proc *p, kthread_func_t func, long arg1, void *arg2)
 {
         // NOT_YET_IMPLEMENTED("PROCS: kthread_create");
+        KASSERT(NULL != p); 
+        dbg(DBG_PRINT, "(GRADING1A 3.a)\n");
+
         kthread_t *thread = (kthread_t*)slab_obj_alloc(kthread_allocator);
         thread->kt_kstack = alloc_stack();
         thread->kt_retval = (void *)0;
@@ -139,6 +142,10 @@ void
 kthread_cancel(kthread_t *kthr, void *retval)
 {
         // NOT_YET_IMPLEMENTED("PROCS: kthread_cancel");
+        KASSERT(NULL != kthr);
+        dbg(DBG_PRINT, "(GRADING1A 3.b)\n");
+        dbg(DBG_PRINT, "(GRADING1A 3.b)\n");
+
         if(kthr == curthr){
                 kthread_exit(retval);
         }
@@ -170,7 +177,11 @@ void
 kthread_exit(void *retval)
 {
         //NOT_YET_IMPLEMENTED("PROCS: kthread_exit");
-        // dbgq(DBG_TEST, "\n-------------------------- KThread Exit called---------------------------------------------------\n");
+        KASSERT(!curthr->kt_wchan);
+        KASSERT(!curthr->kt_qlink.l_next && !curthr->kt_qlink.l_prev);
+        KASSERT(curthr->kt_proc == curproc); 
+        dbg(DBG_PRINT, "(GRADING1A 3.c)\n");
+
         curthr->kt_retval =  retval;
         curthr->kt_state = KT_EXITED;
         proc_thread_exited(retval);

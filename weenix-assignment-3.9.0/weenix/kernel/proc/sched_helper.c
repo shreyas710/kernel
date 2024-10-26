@@ -50,8 +50,13 @@ kthread_t *
 sched_wakeup_on(ktqueue_t *q)
 {
         // NOT_YET_IMPLEMENTED("PROCS: sched_wakeup_on");
+
         if(q->tq_size != 0) {
                 kthread_t *th = ktqueue_dequeue(q);
+
+                KASSERT((th->kt_state == KT_SLEEP) || (th->kt_state == KT_SLEEP_CANCELLABLE));
+                dbg(DBG_PRINT, "(GRADING1A 4.a)\n");
+
                 sched_make_runnable(th);
                 return th;
         }

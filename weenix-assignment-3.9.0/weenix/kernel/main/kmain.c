@@ -98,8 +98,18 @@ bootstrap(int arg1, void *arg2)
         // NOT_YET_IMPLEMENTED("PROCS: bootstrap");
         proc_t* pidle = proc_create("idle");
         kthread_t* kt = kthread_create(pidle, idleproc_run, arg1, arg2);
+        
         curproc = pidle;
+        
+        KASSERT(NULL != curproc);
+        KASSERT(PID_IDLE == curproc->p_pid);
+        dbg(DBG_PRINT, "(GRADING1A 1.a)\n");
+
         curthr = kt;
+        
+        KASSERT(NULL != curthr);
+        dbg(DBG_PRINT, "(GRADING1A 1.a)\n");
+
         context_make_active(&(kt->kt_ctx));
         panic("weenix returned to bootstrap()!!! BAD!!!\n");
         return NULL;
@@ -169,8 +179,16 @@ initproc_create(void)
 {
         // NOT_YET_IMPLEMENTED("PROCS: initproc_create");
         proc_t* p = proc_create("init");
+
+        KASSERT(NULL != p);
+        KASSERT(PID_INIT == p->p_pid);
+        dbg(DBG_PRINT, "(GRADING1A 1.b)\n");
+
         kthread_t* kt = kthread_create(p, initproc_run, NULL, NULL);
-        list_link_t *link = p->p_threads.l_next;
+
+        KASSERT(kt != NULL);
+        dbg(DBG_PRINT, "(GRADING1A 1.b)\n");
+
         return kt;
 }
 

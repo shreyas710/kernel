@@ -221,6 +221,9 @@ void
 sched_make_runnable(kthread_t *thr)
 {
         // NOT_YET_IMPLEMENTED("PROCS: sched_make_runnable");
+        KASSERT(&kt_runq != thr->kt_wchan);
+        dbg(DBG_PRINT, "(GRADING1A 5.a)\n");
+
         uint8_t oldIPL = intr_getipl();
         intr_setipl(IPL_HIGH);
         thr->kt_state = KT_RUN;
