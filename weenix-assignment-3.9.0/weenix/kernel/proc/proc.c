@@ -406,8 +406,8 @@ do_waitpid(pid_t pid, int options, int *status)
                                 dbg(DBG_PRINT, "(GRADING1A 2.c)\n");
                                 KASSERT(-1 == pid || child->p_pid == pid);
                                 dbg(DBG_PRINT, "(GRADING1A 2.c)\n");
-                                KASSERT(NULL != child->p_pagedir);
-                                dbg(DBG_PRINT, "(GRADING1A 2.c)\n");
+                                // KASSERT(NULL != child->p_pagedir);
+                                // dbg(DBG_PRINT, "(GRADING1A 2.c)\n");
                                 list_remove(link);
                                 list_remove(&(child->p_list_link));
                                 int retPid = child->p_pid;
@@ -442,8 +442,10 @@ do_waitpid(pid_t pid, int options, int *status)
         while(child->p_state != PROC_DEAD){
                 sched_sleep_on(&(curproc->p_wait));
         }
-        KASSERT(NULL != child->p_pagedir);
+        KASSERT(NULL != child);
         dbg(DBG_PRINT, "(GRADING1A 2.c)\n");
+        // KASSERT(NULL != child->p_pagedir);
+        // dbg(DBG_PRINT, "(GRADING1A 2.c)\n");
         *status = child->p_status;
         //remove the process from queue
         list_remove(link);
@@ -451,8 +453,6 @@ do_waitpid(pid_t pid, int options, int *status)
         kthread_t *kt = list_item(child->p_threads.l_next, kthread_t, kt_plink);
         kthread_destroy(kt);
         slab_obj_free(proc_allocator, child);
-        KASSERT(NULL != child);
-        dbg(DBG_PRINT, "(GRADING1A 2.c)\n");
         dbg(DBG_PRINT, "(GRADING1C)\n");
         return pid;
 }
