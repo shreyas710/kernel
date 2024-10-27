@@ -249,6 +249,7 @@ proc_create(char *name)
             proc_initproc = p1;
         }
         list_insert_tail(&(_proc_list), &(p1->p_list_link));
+        dbg(DBG_PRINT, "(GRADING1C)\n");
         return p1;
 }
 
@@ -281,7 +282,9 @@ proc_cleanup(int status)
 {
     // NOT_YET_IMPLEMENTED("PROCS: proc_cleanup");
     KASSERT(NULL != proc_initproc); 
+    dbg(DBG_PRINT, "(GRADING1A 2.b)\n");
     KASSERT(1 <= curproc->p_pid);
+    dbg(DBG_PRINT, "(GRADING1A 2.b)\n");
     KASSERT(NULL != curproc->p_pproc); 
     dbg(DBG_PRINT, "(GRADING1A 2.b)\n");
 
@@ -301,9 +304,11 @@ proc_cleanup(int status)
     curproc->p_state = PROC_DEAD;
 
     KASSERT(NULL != curproc->p_pproc);
+    dbg(DBG_PRINT, "(GRADING1A 2.b)\n");
     KASSERT(KT_EXITED == curthr->kt_state);
     dbg(DBG_PRINT, "(GRADING1A 2.b)\n");
     //Wake parent
+    dbg(DBG_PRINT, "(GRADING1C)\n");
     sched_broadcast_on(&(curproc->p_pproc->p_wait));
 }
 
@@ -323,6 +328,7 @@ proc_kill(proc_t *p, int status)
             do_exit(status);
             return;
     }
+    dbg(DBG_PRINT, "(GRADING1C)\n");
     kthread_cancel(list_head(&(p->p_threads), kthread_t, kt_plink), (void *) status);
 }
 
@@ -343,7 +349,8 @@ proc_kill_all()
     } list_iterate_end();
     
     if (curproc->p_pproc && curproc->p_pproc->p_pid != PID_IDLE) {
-            proc_kill(curproc, 0);
+        dbg(DBG_PRINT, "(GRADING1C)\n");
+        proc_kill(curproc, 0);
     }
 }
 
@@ -361,6 +368,7 @@ proc_thread_exited(void *retval)
         //NOT_YET_IMPLEMENTED("PROCS: proc_thread_exited");
         curproc->p_status = (int)retval;
         proc_cleanup((int)retval);
+        dbg(DBG_PRINT, "(GRADING1C)\n");
         sched_switch();
 }
 
@@ -399,6 +407,10 @@ do_waitpid(pid_t pid, int options, int *status)
                                 kthread_t *kt = list_item(child->p_threads.l_next, kthread_t, kt_plink);
                                 kthread_destroy(kt);
                                 slab_obj_free(proc_allocator, child);
+                                KASSERT(NULL != child);
+                                dbg(DBG_PRINT, "(GRADING1A 2.c)\n");
+
+                                dbg(DBG_PRINT, "(GRADING1C)\n");
                                 return retPid;
                         }
                         link = link->l_next;
@@ -430,6 +442,9 @@ do_waitpid(pid_t pid, int options, int *status)
         kthread_t *kt = list_item(child->p_threads.l_next, kthread_t, kt_plink);
         kthread_destroy(kt);
         slab_obj_free(proc_allocator, child);
+        KASSERT(NULL != child);
+        dbg(DBG_PRINT, "(GRADING1A 2.c)\n");
+        dbg(DBG_PRINT, "(GRADING1C)\n");
         return pid;
 }
 
@@ -443,5 +458,6 @@ void
 do_exit(int status)
 {
         //NOT_YET_IMPLEMENTED("PROCS: do_exit");
+        dbg(DBG_PRINT, "(GRADING1C)\n");
         kthread_exit((void*) status);
 }

@@ -121,6 +121,7 @@ kthread_create(struct proc *p, kthread_func_t func, long arg1, void *arg2)
         list_insert_before(&(p->p_threads), &(thread->kt_plink));
 
         context_setup(&thread->kt_ctx, func, arg1, arg2, thread->kt_kstack, DEFAULT_STACK_SIZE, p->p_pagedir);
+        dbg(DBG_PRINT, "(GRADING1C)\n");
         return thread;
 }
 
@@ -147,12 +148,14 @@ kthread_cancel(kthread_t *kthr, void *retval)
         dbg(DBG_PRINT, "(GRADING1A 3.b)\n");
 
         if(kthr == curthr){
+                dbg(DBG_PRINT, "(GRADING1C)\n");
                 kthread_exit(retval);
         }
         else{
                 kthr->kt_cancelled = 1;
                 kthr->kt_retval = retval;
                 if(kthr->kt_state == KT_SLEEP_CANCELLABLE){
+                        dbg(DBG_PRINT, "(GRADING1C)\n");
                         sched_cancel(kthr);
                 }
         }
@@ -184,6 +187,7 @@ kthread_exit(void *retval)
 
         curthr->kt_retval =  retval;
         curthr->kt_state = KT_EXITED;
+        dbg(DBG_PRINT, "(GRADING1C)\n");
         proc_thread_exited(retval);
 
 }

@@ -44,6 +44,7 @@ sched_sleep_on(ktqueue_t *q)
         curthr->kt_state = KT_SLEEP;
         ktqueue_enqueue(q, curthr);
         sched_switch(); 
+        dbg(DBG_PRINT, "(GRADING1C)\n");
 }
 
 kthread_t *
@@ -60,6 +61,7 @@ sched_wakeup_on(ktqueue_t *q)
                 sched_make_runnable(th);
                 return th;
         }
+        dbg(DBG_PRINT, "(GRADING1C)\n");
         return NULL;
 }
 
@@ -71,5 +73,6 @@ sched_broadcast_on(ktqueue_t *q)
         while((th = ktqueue_dequeue(q)) != NULL){
                 sched_make_runnable(th);
         }
+        dbg(DBG_PRINT, "(GRADING1C)\n");
 }
 
