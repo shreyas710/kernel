@@ -246,7 +246,7 @@ proc_create(char *name)
         if(pid == PID_INIT){
                 proc_initproc = p1;
         }
-
+        list_insert_tail(&(_proc_list), &(p1->p_list_link));
         return p1;
 }
 
@@ -392,6 +392,7 @@ do_waitpid(pid_t pid, int options, int *status)
                         if(child->p_state == PROC_DEAD){
                                 *status = child->p_status;
                                 list_remove(link);
+                                list_remove(&(child->p_list_link));
                                 int retPid = child->p_pid;
                                 kthread_t *kt = list_item(child->p_threads.l_next, kthread_t, kt_plink);
                                 kthread_destroy(kt);
@@ -421,13 +422,13 @@ do_waitpid(pid_t pid, int options, int *status)
                 sched_sleep_on(&(curproc->p_wait));
         }
         *status = child->p_status;
-        int retval = child->p_pid;
         //remove the process from queue
         list_remove(link);
+        list_remove(&(child->p_list_link));
         kthread_t *kt = list_item(child->p_threads.l_next, kthread_t, kt_plink);
         kthread_destroy(kt);
         slab_obj_free(proc_allocator, child);
-        return retval;
+        return pid;
 }
 
 /*
