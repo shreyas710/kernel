@@ -90,6 +90,7 @@ extern void *sunghan_test(int arg1, void *arg2);
 void *
 bootstrap(int arg1, void *arg2)
 {
+        dbg(DBG_PRINT, "(GRADING1A)\n");
         /* If the next line is removed/altered in your submission, 20 points will be deducted. */
         dbgq(DBG_TEST, "SIGNATURE: 53616c7465645f5f6f689d026fda233579469d93919f7edaef75f478df63d44dfd8c37a89dfdaf1597028eedfc9ddbfe\n");
         /* necessary to finalize page table information */
@@ -193,6 +194,55 @@ initproc_create(void)
 }
 
 
+
+void *
+runKshell(int arg1, void *arg2) {
+    kshell_t *kshell = kshell_create(0);
+
+    int faberTest(kshell_t *ksh, int argc, char **argv){
+        proc_t *p = proc_create("faber_test");
+        kthread_t *th = kthread_create(p, faber_thread_test, arg1, arg2);
+        sched_make_runnable(th);
+        int status;
+        int child = do_waitpid(-1, 0, &status);
+        return status;
+    }
+
+    int sunghanTest(kshell_t *ksh, int argc, char **argv){
+        proc_t *p = proc_create("sunghan_deadlock_test");
+        kthread_t *th = kthread_create(p, sunghan_test, arg1, arg2);
+        sched_make_runnable(th);
+        int status;
+        int child = do_waitpid(-1, 0, &status);
+        return status;
+    }
+
+    int sunghanDeadlockTest(kshell_t *ksh, int argc, char **argv){
+        proc_t *p = proc_create("sunghan_deadlock_test");
+        kthread_t *th = kthread_create(p, sunghan_deadlock_test, arg1, arg2);
+        sched_make_runnable(th);
+        int status;
+        int child = do_waitpid(-1, 0, &status);
+        return status;
+    }
+    
+    kshell_add_command("sunghanTest", sunghanTest, "Run the sunghan test. Has no arguments");
+    kshell_add_command("sunghanDTest", sunghanDeadlockTest, "Run the sunghan deadloack test. Has no arguments");
+    kshell_add_command("faberTest", faberTest, "Run the faber tests. Has no arguments");
+    
+    if (NULL == kshell) {
+        dbg(DBG_PRINT, "(GRADING1B)\n");
+        panic("init: Couldn't create kernel shell\n");
+    }
+
+    dbg(DBG_PRINT, "(GRADING1B)\n");
+    while (kshell_execute_next(kshell));
+    kshell_destroy(kshell);
+
+    return NULL;
+}
+
+
 /**
  * The init thread's function changes depending on how far along your Weenix is
  * developed. Before VM/FI, you'll probably just want to have this run whatever
@@ -209,55 +259,13 @@ initproc_run(int arg1, void *arg2)
 {
         // NOT_YET_IMPLEMENTED("PROCS: initproc_run");
 
-         #if CS402INITCHOICE > 0
-                #if CS402INITCHOICE > 1
-                        sunghan_deadlock_test(arg1, arg2);
-                #else
-                        sunghan_test(arg1, arg2);
-                #endif
-        #else
-                proc_t *p = proc_create("faber_test");
-                kthread_t *th = kthread_create(p, faber_thread_test, arg1, arg2);
-                sched_make_runnable(th);
-                int status;
-                int child = do_waitpid(-1, 0, &status);
-        #endif
-
         #ifdef __DRIVERS__
-
-                kshell_t *kshell = kshell_create(0);
-                int sunghanTest(kshell_t *ksh, int argc, char **argv){
-                    proc_t *p = proc_create("sunghan_deadlock_test");
-                    kthread_t *th = kthread_create(p, sunghan_test, arg1, arg2);
-                    sched_make_runnable(th);
-                    int status;
-                    int child = do_waitpid(-1, 0, &status);
-                    return status;
-                }
-                int sunghanDeadlockTest(kshell_t *ksh, int argc, char **argv){
-                    proc_t *p = proc_create("sunghan_deadlock_test");
-                    kthread_t *th = kthread_create(p, sunghan_deadlock_test, arg1, arg2);
-                    sched_make_runnable(th);
-                    int status;
-                    int child = do_waitpid(-1, 0, &status);
-                    return status;
-                }
-                int faberTest(kshell_t *ksh, int argc, char **argv){
-                    proc_t *p = proc_create("faber_test");
-                    kthread_t *th = kthread_create(p, faber_thread_test, arg1, arg2);
-                    sched_make_runnable(th);
-                    int status;
-                    int child = do_waitpid(-1, 0, &status);
-                    return status;
-                }
-                kshell_add_command("sunghanTest", sunghanTest, "Run the sunghan test. Has no arguments");
-                kshell_add_command("sunghanDTest", sunghanDeadlockTest, "Run the sunghan deadloack test. Has no arguments");
-                kshell_add_command("faberTest", faberTest, "Run the faber tests. Has no arguments");
-                if (NULL == kshell) panic("init: Couldn't create kernel shell\n");
-                while (kshell_execute_next(kshell));
-                kshell_destroy(kshell);
-
+            runKshell(arg1, arg2);
         #endif /* __DRIVERS__ */
+        
+        int status;
+        int child = do_waitpid(-1, 0, &status);
 
+        dbg(DBG_PRINT, "(GRADING1A)\n");
         return NULL;
 }
