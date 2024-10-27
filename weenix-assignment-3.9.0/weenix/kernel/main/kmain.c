@@ -266,8 +266,7 @@ initproc_run(int arg1, void *arg2)
         #endif /* __DRIVERS__ */
         
         int status;
-        while (do_waitpid(-1, 0, &status) != -ECHILD)
-                ;
+        do_waitpid(-1, 0, &status);
 
         dbg(DBG_PRINT, "(GRADING1A)\n");
         return NULL;

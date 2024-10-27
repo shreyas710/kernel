@@ -63,7 +63,7 @@
 # changed at runtime by modifying the dbg_modes global variable.
 #
 # All debug statements
-        DBG=test
+        DBG=all
 # Change to this if the above causes the debug printout window to freeze
 #       DBG=all,-thr,-pagealloc,-mm
 # Change to this for no debug statements
