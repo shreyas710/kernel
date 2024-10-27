@@ -214,6 +214,7 @@ runKshell(int arg1, void *arg2) {
         sched_make_runnable(th);
         int status;
         int child = do_waitpid(-1, 0, &status);
+        dbg(DBG_PRINT, "(GRADING1D 1)\n");
         return status;
     }
 
@@ -223,6 +224,7 @@ runKshell(int arg1, void *arg2) {
         sched_make_runnable(th);
         int status;
         int child = do_waitpid(-1, 0, &status);
+        dbg(DBG_PRINT, "(GRADING1D 2)\n");
         return status;
     }
     
@@ -235,9 +237,10 @@ runKshell(int arg1, void *arg2) {
         panic("init: Couldn't create kernel shell\n");
     }
 
-    dbg(DBG_PRINT, "(GRADING1B)\n");
     while (kshell_execute_next(kshell));
     kshell_destroy(kshell);
+
+    dbg(DBG_PRINT, "(GRADING1B)\n");
 
     return NULL;
 }
