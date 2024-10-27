@@ -345,7 +345,6 @@ proc_kill_all()
     proc_t *p;
     list_iterate_begin(&_proc_list, p, proc_t, p_list_link) {    
         if (p->p_pproc && p->p_pproc->p_pid != PID_IDLE && p != curproc){
-                dbg(DBG_PRINT, "(GRADING1C)\n");
                 proc_kill(p, 0);
         }            
     } list_iterate_end();
@@ -403,14 +402,18 @@ do_waitpid(pid_t pid, int options, int *status)
                         proc_t *child = list_item(link, proc_t, p_child_link);
                         if(child->p_state == PROC_DEAD){
                                 *status = child->p_status;
+                                KASSERT(NULL != child);
+                                dbg(DBG_PRINT, "(GRADING1A 2.c)\n");
+                                KASSERT(-1 == pid || child->p_pid == pid);
+                                dbg(DBG_PRINT, "(GRADING1A 2.c)\n");
+                                KASSERT(NULL != child->p_pagedir);
+                                dbg(DBG_PRINT, "(GRADING1A 2.c)\n");
                                 list_remove(link);
                                 list_remove(&(child->p_list_link));
                                 int retPid = child->p_pid;
                                 kthread_t *kt = list_item(child->p_threads.l_next, kthread_t, kt_plink);
                                 kthread_destroy(kt);
                                 slab_obj_free(proc_allocator, child);
-                                KASSERT(NULL != child);
-                                dbg(DBG_PRINT, "(GRADING1A 2.c)\n");
 
                                 dbg(DBG_PRINT, "(GRADING1C)\n");
                                 return retPid;
@@ -431,12 +434,16 @@ do_waitpid(pid_t pid, int options, int *status)
                 }
                 link = link->l_next;
         }
+        KASSERT(-1 == pid || child->p_pid == pid);
+        dbg(DBG_PRINT, "(GRADING1A 2.c)\n");
         if(child == NULL)
                 return -ECHILD;
 
         while(child->p_state != PROC_DEAD){
                 sched_sleep_on(&(curproc->p_wait));
         }
+        KASSERT(NULL != child->p_pagedir);
+        dbg(DBG_PRINT, "(GRADING1A 2.c)\n");
         *status = child->p_status;
         //remove the process from queue
         list_remove(link);
