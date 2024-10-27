@@ -258,13 +258,13 @@ void *
 initproc_run(int arg1, void *arg2)
 {
         // NOT_YET_IMPLEMENTED("PROCS: initproc_run");
-
         #ifdef __DRIVERS__
             runKshell(arg1, arg2);
         #endif /* __DRIVERS__ */
         
         int status;
-        int child = do_waitpid(-1, 0, &status);
+        while (do_waitpid(-1, 0, &status) != -ECHILD)
+                ;
 
         dbg(DBG_PRINT, "(GRADING1A)\n");
         return NULL;
