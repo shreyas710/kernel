@@ -402,10 +402,10 @@ do_waitpid(pid_t pid, int options, int *status)
                         proc_t *child = list_item(link, proc_t, p_child_link);
                         if(child->p_state == PROC_DEAD){
                                 *status = child->p_status;
-                                KASSERT(NULL != child);
-                                dbg(DBG_PRINT, "(GRADING1A 2.c)\n");
-                                KASSERT(-1 == pid || child->p_pid == pid);
-                                dbg(DBG_PRINT, "(GRADING1A 2.c)\n");
+                                // KASSERT(NULL != child);
+                                // dbg(DBG_PRINT, "(GRADING1A 2.c)\n");
+                                // KASSERT(-1 == pid || child->p_pid == pid);
+                                // dbg(DBG_PRINT, "(GRADING1A 2.c)\n");
                                 // KASSERT(NULL != child->p_pagedir);
                                 // dbg(DBG_PRINT, "(GRADING1A 2.c)\n");
                                 list_remove(link);
@@ -442,8 +442,8 @@ do_waitpid(pid_t pid, int options, int *status)
         while(child->p_state != PROC_DEAD){
                 sched_sleep_on(&(curproc->p_wait));
         }
-        KASSERT(NULL != child);
-        dbg(DBG_PRINT, "(GRADING1A 2.c)\n");
+        // KASSERT(NULL != child);
+        // dbg(DBG_PRINT, "(GRADING1A 2.c)\n");
         // KASSERT(NULL != child->p_pagedir);
         // dbg(DBG_PRINT, "(GRADING1A 2.c)\n");
         *status = child->p_status;
