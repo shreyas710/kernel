@@ -57,8 +57,8 @@ kmutex_lock(kmutex_t *mtx)
             dbg(DBG_PRINT, "(GRADING1C)\n");
             sched_sleep_on(&(mtx->km_waitq));
         }
-        dbg(DBG_PRINT, "(GRADING1C)\n");
         mtx->km_holder = curthr;
+        dbg(DBG_PRINT, "(GRADING1C)\n");
 }
 
 /*
@@ -81,8 +81,8 @@ kmutex_lock_cancellable(kmutex_t *mtx)
             dbg(DBG_PRINT, "(GRADING1C)\n");
             return sched_cancellable_sleep_on(&(mtx->km_waitq));
         }
-        dbg(DBG_PRINT, "(GRADING1C)\n");
         mtx->km_holder = curthr;
+        dbg(DBG_PRINT, "(GRADING1C)\n");
         return 0;
 }
 

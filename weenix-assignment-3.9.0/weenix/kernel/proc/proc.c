@@ -325,6 +325,7 @@ proc_kill(proc_t *p, int status)
 {
         // NOT_YET_IMPLEMENTED("PROCS: proc_kill");
     if(p == curproc){
+            dbg(DBG_PRINT, "(GRADING1C)\n");    
             do_exit(status);
             return;
     }
@@ -344,6 +345,7 @@ proc_kill_all()
     proc_t *p;
     list_iterate_begin(&_proc_list, p, proc_t, p_list_link) {    
         if (p->p_pproc && p->p_pproc->p_pid != PID_IDLE && p != curproc){
+                dbg(DBG_PRINT, "(GRADING1C)\n");
                 proc_kill(p, 0);
         }            
     } list_iterate_end();
