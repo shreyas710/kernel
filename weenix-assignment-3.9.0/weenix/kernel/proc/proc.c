@@ -236,7 +236,8 @@ proc_create(char *name)
         sched_queue_init(&(p1->p_wait));
 
         if(pid != 0){
-                list_insert_tail(&(curproc->p_children), &(p1->p_child_link));
+            dbg(DBG_PRINT, "(GRADING1A)\n");
+            list_insert_tail(&(curproc->p_children), &(p1->p_child_link));
         }
 
         KASSERT(PID_IDLE != pid || list_empty(&_proc_list));
@@ -244,7 +245,8 @@ proc_create(char *name)
         dbg(DBG_PRINT, "(GRADING1A 2.a)\n");
 
         if(pid == PID_INIT){
-                proc_initproc = p1;
+            dbg(DBG_PRINT, "(GRADING1A)\n");
+            proc_initproc = p1;
         }
         list_insert_tail(&(_proc_list), &(p1->p_list_link));
         return p1;
