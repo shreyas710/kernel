@@ -104,6 +104,9 @@ kthread_t *
 kthread_create(struct proc *p, kthread_func_t func, long arg1, void *arg2)
 {
         // NOT_YET_IMPLEMENTED("PROCS: kthread_create");
+        KASSERT(NULL != p); 
+        dbg(DBG_PRINT, "(GRADING1A 3.a)\n");
+
         kthread_t *thread = (kthread_t*)slab_obj_alloc(kthread_allocator);
         thread->kt_kstack = alloc_stack();
         thread->kt_retval = (void *)0;
@@ -118,6 +121,7 @@ kthread_create(struct proc *p, kthread_func_t func, long arg1, void *arg2)
         list_insert_before(&(p->p_threads), &(thread->kt_plink));
 
         context_setup(&thread->kt_ctx, func, arg1, arg2, thread->kt_kstack, DEFAULT_STACK_SIZE, p->p_pagedir);
+        dbg(DBG_PRINT, "(GRADING1C)\n");
         return thread;
 }
 
@@ -139,13 +143,19 @@ void
 kthread_cancel(kthread_t *kthr, void *retval)
 {
         // NOT_YET_IMPLEMENTED("PROCS: kthread_cancel");
+        KASSERT(NULL != kthr);
+        dbg(DBG_PRINT, "(GRADING1A 3.b)\n");
+        dbg(DBG_PRINT, "(GRADING1A 3.b)\n");
+
         if(kthr == curthr){
+                dbg(DBG_PRINT, "(GRADING1C)\n");
                 kthread_exit(retval);
         }
         else{
                 kthr->kt_cancelled = 1;
                 kthr->kt_retval = retval;
                 if(kthr->kt_state == KT_SLEEP_CANCELLABLE){
+                        dbg(DBG_PRINT, "(GRADING1C)\n");
                         sched_cancel(kthr);
                 }
         }
@@ -170,9 +180,14 @@ void
 kthread_exit(void *retval)
 {
         //NOT_YET_IMPLEMENTED("PROCS: kthread_exit");
-        // dbgq(DBG_TEST, "\n-------------------------- KThread Exit called---------------------------------------------------\n");
+        KASSERT(!curthr->kt_wchan);
+        KASSERT(!curthr->kt_qlink.l_next && !curthr->kt_qlink.l_prev);
+        KASSERT(curthr->kt_proc == curproc); 
+        dbg(DBG_PRINT, "(GRADING1A 3.c)\n");
+
         curthr->kt_retval =  retval;
         curthr->kt_state = KT_EXITED;
+        dbg(DBG_PRINT, "(GRADING1C)\n");
         proc_thread_exited(retval);
 
 }

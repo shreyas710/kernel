@@ -90,6 +90,7 @@ extern void *sunghan_test(int arg1, void *arg2);
 void *
 bootstrap(int arg1, void *arg2)
 {
+        dbg(DBG_PRINT, "(GRADING1A)\n");
         /* If the next line is removed/altered in your submission, 20 points will be deducted. */
         dbgq(DBG_TEST, "SIGNATURE: 53616c7465645f5f6f689d026fda233579469d93919f7edaef75f478df63d44dfd8c37a89dfdaf1597028eedfc9ddbfe\n");
         /* necessary to finalize page table information */
@@ -98,8 +99,18 @@ bootstrap(int arg1, void *arg2)
         // NOT_YET_IMPLEMENTED("PROCS: bootstrap");
         proc_t* pidle = proc_create("idle");
         kthread_t* kt = kthread_create(pidle, idleproc_run, arg1, arg2);
+        
         curproc = pidle;
+        
+        KASSERT(NULL != curproc);
+        KASSERT(PID_IDLE == curproc->p_pid);
+        dbg(DBG_PRINT, "(GRADING1A 1.a)\n");
+
         curthr = kt;
+        
+        KASSERT(NULL != curthr);
+        dbg(DBG_PRINT, "(GRADING1A 1.a)\n");
+
         context_make_active(&(kt->kt_ctx));
         panic("weenix returned to bootstrap()!!! BAD!!!\n");
         return NULL;
@@ -169,9 +180,69 @@ initproc_create(void)
 {
         // NOT_YET_IMPLEMENTED("PROCS: initproc_create");
         proc_t* p = proc_create("init");
+
+        KASSERT(NULL != p);
+        KASSERT(PID_INIT == p->p_pid);
+        dbg(DBG_PRINT, "(GRADING1A 1.b)\n");
+
         kthread_t* kt = kthread_create(p, initproc_run, NULL, NULL);
-        list_link_t *link = p->p_threads.l_next;
+
+        KASSERT(kt != NULL);
+        dbg(DBG_PRINT, "(GRADING1A 1.b)\n");
+
         return kt;
+}
+
+
+
+void *
+runKshell(int arg1, void *arg2) {
+    kshell_t *kshell = kshell_create(0);
+
+    int faberTest(kshell_t *ksh, int argc, char **argv){
+        proc_t *p = proc_create("faber_test");
+        kthread_t *th = kthread_create(p, faber_thread_test, arg1, arg2);
+        sched_make_runnable(th);
+        int status;
+        int child = do_waitpid(-1, 0, &status);
+        return status;
+    }
+
+    int sunghanTest(kshell_t *ksh, int argc, char **argv){
+        proc_t *p = proc_create("sunghan_deadlock_test");
+        kthread_t *th = kthread_create(p, sunghan_test, arg1, arg2);
+        sched_make_runnable(th);
+        int status;
+        int child = do_waitpid(-1, 0, &status);
+        dbg(DBG_PRINT, "(GRADING1D 1)\n");
+        return status;
+    }
+
+    int sunghanDeadlockTest(kshell_t *ksh, int argc, char **argv){
+        proc_t *p = proc_create("sunghan_deadlock_test");
+        kthread_t *th = kthread_create(p, sunghan_deadlock_test, arg1, arg2);
+        sched_make_runnable(th);
+        int status;
+        int child = do_waitpid(-1, 0, &status);
+        dbg(DBG_PRINT, "(GRADING1D 2)\n");
+        return status;
+    }
+    
+    kshell_add_command("sunghanTest", sunghanTest, "Run the sunghan test. Has no arguments");
+    kshell_add_command("sunghanDTest", sunghanDeadlockTest, "Run the sunghan deadloack test. Has no arguments");
+    kshell_add_command("faberTest", faberTest, "Run the faber tests. Has no arguments");
+    
+    if (NULL == kshell) {
+        dbg(DBG_PRINT, "(GRADING1B)\n");
+        panic("init: Couldn't create kernel shell\n");
+    }
+
+    while (kshell_execute_next(kshell));
+    kshell_destroy(kshell);
+
+    dbg(DBG_PRINT, "(GRADING1B)\n");
+
+    return NULL;
 }
 
 
@@ -190,56 +261,13 @@ void *
 initproc_run(int arg1, void *arg2)
 {
         // NOT_YET_IMPLEMENTED("PROCS: initproc_run");
-
-         #if CS402INITCHOICE > 0
-                #if CS402INITCHOICE > 1
-                        sunghan_deadlock_test(arg1, arg2);
-                #else
-                        sunghan_test(arg1, arg2);
-                #endif
-        #else
-                proc_t *p = proc_create("faber_test");
-                kthread_t *th = kthread_create(p, faber_thread_test, arg1, arg2);
-                sched_make_runnable(th);
-                int status;
-                int child = do_waitpid(-1, 0, &status);
-        #endif
-
         #ifdef __DRIVERS__
-
-                kshell_t *kshell = kshell_create(0);
-                int sunghanTest(kshell_t *ksh, int argc, char **argv){
-                    proc_t *p = proc_create("sunghan_deadlock_test");
-                    kthread_t *th = kthread_create(p, sunghan_test, arg1, arg2);
-                    sched_make_runnable(th);
-                    int status;
-                    int child = do_waitpid(-1, 0, &status);
-                    return status;
-                }
-                int sunghanDeadlockTest(kshell_t *ksh, int argc, char **argv){
-                    proc_t *p = proc_create("sunghan_deadlock_test");
-                    kthread_t *th = kthread_create(p, sunghan_deadlock_test, arg1, arg2);
-                    sched_make_runnable(th);
-                    int status;
-                    int child = do_waitpid(-1, 0, &status);
-                    return status;
-                }
-                int faberTest(kshell_t *ksh, int argc, char **argv){
-                    proc_t *p = proc_create("faber_test");
-                    kthread_t *th = kthread_create(p, faber_thread_test, arg1, arg2);
-                    sched_make_runnable(th);
-                    int status;
-                    int child = do_waitpid(-1, 0, &status);
-                    return status;
-                }
-                kshell_add_command("sunghanTest", sunghanTest, "Run the sunghan test. Has no arguments");
-                kshell_add_command("sunghanDTest", sunghanDeadlockTest, "Run the sunghan deadloack test. Has no arguments");
-                kshell_add_command("faberTest", faberTest, "Run the faber tests. Has no arguments");
-                if (NULL == kshell) panic("init: Couldn't create kernel shell\n");
-                while (kshell_execute_next(kshell));
-                kshell_destroy(kshell);
-
+            runKshell(arg1, arg2);
         #endif /* __DRIVERS__ */
+        
+        int status;
+        do_waitpid(-1, 0, &status);
 
+        dbg(DBG_PRINT, "(GRADING1A)\n");
         return NULL;
 }

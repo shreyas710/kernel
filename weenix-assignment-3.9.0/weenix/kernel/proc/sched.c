@@ -125,6 +125,7 @@ sched_cancellable_sleep_on(ktqueue_t *q)
         curthr->kt_state = KT_SLEEP_CANCELLABLE;
         ktqueue_enqueue(q, curthr);
         sched_switch();
+        dbg(DBG_PRINT, "(GRADING1C)\n");
         return curthr->kt_cancelled?-EINTR:0;
 }
 
@@ -146,6 +147,7 @@ sched_cancel(struct kthread *kthr)
                 ktqueue_remove(kthr->kt_wchan, kthr);
                 sched_make_runnable(kthr);
         }
+        dbg(DBG_PRINT, "(GRADING1C)\n");
 }
 
 /*
@@ -200,6 +202,7 @@ sched_switch(void)
         oldThread = curthr;
         curproc = th->kt_proc;
         curthr = th; 
+        dbg(DBG_PRINT, "(GRADING1C)\n");
         context_switch(&(oldThread->kt_ctx), &(th->kt_ctx));
         intr_setipl(oldIPL);
 }
@@ -221,10 +224,14 @@ void
 sched_make_runnable(kthread_t *thr)
 {
         // NOT_YET_IMPLEMENTED("PROCS: sched_make_runnable");
+        KASSERT(&kt_runq != thr->kt_wchan);
+        dbg(DBG_PRINT, "(GRADING1A 5.a)\n");
+
         uint8_t oldIPL = intr_getipl();
         intr_setipl(IPL_HIGH);
         thr->kt_state = KT_RUN;
         ktqueue_enqueue(&kt_runq, thr);
         intr_setipl(oldIPL);
+        dbg(DBG_PRINT, "(GRADING1C)\n");
 }
 

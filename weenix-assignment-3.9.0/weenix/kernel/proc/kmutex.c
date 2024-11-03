@@ -50,11 +50,15 @@ void
 kmutex_lock(kmutex_t *mtx)
 {
         // NOT_YET_IMPLEMENTED("PROCS: kmutex_lock");
-        KASSERT(mtx->km_holder != curthr);
+        KASSERT(curthr && (curthr != mtx->km_holder));
+        dbg(DBG_PRINT, "(GRADING1A 6.a)\n");
+
         if(mtx->km_holder != NULL){
-                sched_sleep_on(&(mtx->km_waitq));
+            dbg(DBG_PRINT, "(GRADING1C)\n");
+            sched_sleep_on(&(mtx->km_waitq));
         }
         mtx->km_holder = curthr;
+        dbg(DBG_PRINT, "(GRADING1C)\n");
 }
 
 /*
@@ -65,14 +69,20 @@ int
 kmutex_lock_cancellable(kmutex_t *mtx)
 {
         //NOT_YET_IMPLEMENTED("PROCS: kmutex_lock_cancellable");
-        KASSERT(mtx->km_holder != curthr);
+        KASSERT(curthr && (curthr != mtx->km_holder));
+        dbg(DBG_PRINT, "(GRADING1A 6.b)\n");
+        dbg(DBG_PRINT, "(GRADING1A 6.b)\n");
+
         if(mtx->km_holder != NULL){
             if(mtx->km_holder->kt_cancelled){
+                dbg(DBG_PRINT, "(GRADING1C)\n");
                 kmutex_unlock(mtx);
             }
+            dbg(DBG_PRINT, "(GRADING1C)\n");
             return sched_cancellable_sleep_on(&(mtx->km_waitq));
         }
         mtx->km_holder = curthr;
+        dbg(DBG_PRINT, "(GRADING1C)\n");
         return 0;
 }
 
@@ -93,11 +103,21 @@ void
 kmutex_unlock(kmutex_t *mtx)
 {
         //NOT_YET_IMPLEMENTED("PROCS: kmutex_unlock");
+        KASSERT(curthr && (curthr == mtx->km_holder));
+        dbg(DBG_PRINT, "(GRADING1A 6.c)\n");
+
         if(list_empty(&(mtx->km_waitq.tq_list))){
-                mtx->km_holder = NULL;
+            dbg(DBG_PRINT, "(GRADING1C)\n");
+            mtx->km_holder = NULL;
         }
         else{
-                kthread_t *th = sched_wakeup_on(&(mtx->km_waitq));
-                mtx->km_holder = th;
+            dbg(DBG_PRINT, "(GRADING1C)\n");
+            kthread_t *th = sched_wakeup_on(&(mtx->km_waitq));
+            mtx->km_holder = th;
         }
+
+        KASSERT(curthr != mtx->km_holder);
+        dbg(DBG_PRINT, "(GRADING1A 6.c)\n");
+
+        dbg(DBG_PRINT, "(GRADING1C)\n");
 }

@@ -236,13 +236,20 @@ proc_create(char *name)
         sched_queue_init(&(p1->p_wait));
 
         if(pid != 0){
-                list_insert_tail(&(curproc->p_children), &(p1->p_child_link));
+            dbg(DBG_PRINT, "(GRADING1A)\n");
+            list_insert_tail(&(curproc->p_children), &(p1->p_child_link));
         }
 
+        KASSERT(PID_IDLE != pid || list_empty(&_proc_list));
+        KASSERT(PID_INIT != pid || PID_IDLE == curproc->p_pid);
+        dbg(DBG_PRINT, "(GRADING1A 2.a)\n");
+
         if(pid == PID_INIT){
-                proc_initproc = p1;
+            dbg(DBG_PRINT, "(GRADING1A)\n");
+            proc_initproc = p1;
         }
         list_insert_tail(&(_proc_list), &(p1->p_list_link));
+        dbg(DBG_PRINT, "(GRADING1C)\n");
         return p1;
 }
 
@@ -274,6 +281,13 @@ void
 proc_cleanup(int status)
 {
     // NOT_YET_IMPLEMENTED("PROCS: proc_cleanup");
+    KASSERT(NULL != proc_initproc); 
+    dbg(DBG_PRINT, "(GRADING1A 2.b)\n");
+    KASSERT(1 <= curproc->p_pid);
+    dbg(DBG_PRINT, "(GRADING1A 2.b)\n");
+    KASSERT(NULL != curproc->p_pproc); 
+    dbg(DBG_PRINT, "(GRADING1A 2.b)\n");
+
     list_link_t *link;
     link = curproc->p_children.l_next;
     while(link != curproc->p_children.l_next){
@@ -288,7 +302,13 @@ proc_cleanup(int status)
     }
     // curproc->p_status = status;
     curproc->p_state = PROC_DEAD;
+
+    KASSERT(NULL != curproc->p_pproc);
+    dbg(DBG_PRINT, "(GRADING1A 2.b)\n");
+    KASSERT(KT_EXITED == curthr->kt_state);
+    dbg(DBG_PRINT, "(GRADING1A 2.b)\n");
     //Wake parent
+    dbg(DBG_PRINT, "(GRADING1C)\n");
     sched_broadcast_on(&(curproc->p_pproc->p_wait));
 }
 
@@ -305,9 +325,11 @@ proc_kill(proc_t *p, int status)
 {
         // NOT_YET_IMPLEMENTED("PROCS: proc_kill");
     if(p == curproc){
+            dbg(DBG_PRINT, "(GRADING1C)\n");    
             do_exit(status);
             return;
     }
+    dbg(DBG_PRINT, "(GRADING1C)\n");
     kthread_cancel(list_head(&(p->p_threads), kthread_t, kt_plink), (void *) status);
 }
 
@@ -328,7 +350,8 @@ proc_kill_all()
     } list_iterate_end();
     
     if (curproc->p_pproc && curproc->p_pproc->p_pid != PID_IDLE) {
-            proc_kill(curproc, 0);
+        dbg(DBG_PRINT, "(GRADING1C)\n");
+        proc_kill(curproc, 0);
     }
 }
 
@@ -346,6 +369,7 @@ proc_thread_exited(void *retval)
         //NOT_YET_IMPLEMENTED("PROCS: proc_thread_exited");
         curproc->p_status = (int)retval;
         proc_cleanup((int)retval);
+        dbg(DBG_PRINT, "(GRADING1C)\n");
         sched_switch();
 }
 
@@ -378,12 +402,18 @@ do_waitpid(pid_t pid, int options, int *status)
                         proc_t *child = list_item(link, proc_t, p_child_link);
                         if(child->p_state == PROC_DEAD){
                                 *status = child->p_status;
+                                KASSERT(NULL != child);
+                                KASSERT(-1 == pid || child->p_pid == pid);
+                                KASSERT(NULL != child->p_pagedir);
+                                dbg(DBG_PRINT, "(GRADING1A 2.c)\n");
                                 list_remove(link);
                                 list_remove(&(child->p_list_link));
                                 int retPid = child->p_pid;
                                 kthread_t *kt = list_item(child->p_threads.l_next, kthread_t, kt_plink);
                                 kthread_destroy(kt);
                                 slab_obj_free(proc_allocator, child);
+
+                                dbg(DBG_PRINT, "(GRADING1C)\n");
                                 return retPid;
                         }
                         link = link->l_next;
@@ -404,10 +434,14 @@ do_waitpid(pid_t pid, int options, int *status)
         }
         if(child == NULL)
                 return -ECHILD;
-
+        KASSERT(NULL != child);
+        KASSERT(-1 == pid || child->p_pid == pid);
+         KASSERT(NULL != child->p_pagedir);
+        dbg(DBG_PRINT, "(GRADING1A 2.c)\n");
         while(child->p_state != PROC_DEAD){
                 sched_sleep_on(&(curproc->p_wait));
         }
+        
         *status = child->p_status;
         //remove the process from queue
         list_remove(link);
@@ -415,6 +449,7 @@ do_waitpid(pid_t pid, int options, int *status)
         kthread_t *kt = list_item(child->p_threads.l_next, kthread_t, kt_plink);
         kthread_destroy(kt);
         slab_obj_free(proc_allocator, child);
+        dbg(DBG_PRINT, "(GRADING1C)\n");
         return pid;
 }
 
@@ -428,5 +463,6 @@ void
 do_exit(int status)
 {
         //NOT_YET_IMPLEMENTED("PROCS: do_exit");
+        dbg(DBG_PRINT, "(GRADING1C)\n");
         kthread_exit((void*) status);
 }
